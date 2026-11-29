@@ -51,7 +51,7 @@ export default function Certifications() {
 
   return (
     <ParallaxBackgroundGreen>
-      <section id="certifications" className="w-full px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
+      <section id="certifications" className="w-full px-[6%] md:px-[8%] xl:px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
 
         <SectionHeading
           eyebrow="Certificaciones"
@@ -64,7 +64,7 @@ export default function Certifications() {
           </p>
         </SectionHeading>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="mx-auto grid max-w-6xl sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {certifications.map((cert, idx) => (
             <ScrollReveal key={idx} animation="scale" delay={0.4 + idx * 0.1}>
               <div
@@ -133,7 +133,7 @@ export default function Certifications() {
                         {cert.code}
                       </p>
                     </div>
-                    <div className="flex items-center justify-center text-sm text-emerald-600 dark:text-emerald-400 font-semibold mt-4">
+                    <div className="flex items-center justify-center text-sm text-emerald-700 dark:text-emerald-400 font-semibold mt-4">
                       <span>Toca para ver detalles</span>
                       <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -171,7 +171,7 @@ export default function Certifications() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="mt-4 w-full py-3 px-4 bg-white text-emerald-600 rounded-lg font-semibold hover:bg-emerald-50 transition flex items-center justify-center"
+                      className="mt-4 w-full py-3 px-4 bg-white text-emerald-700 rounded-lg font-semibold hover:bg-emerald-50 transition flex items-center justify-center"
                     >
                       Ver certificado
                       <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

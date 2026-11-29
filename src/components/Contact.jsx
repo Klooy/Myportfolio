@@ -61,7 +61,7 @@ function ContactPanel() {
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1f2937]/50 dark:text-gray-500">{label}</span>
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-[#1f2937]/70 dark:text-gray-300">{label}</span>
                     <span className="block truncate text-base text-[#1f2937] transition-colors dark:text-white/85 dark:group-hover/row:text-white md:text-lg">{value}</span>
                   </span>
                 </motion.span>
@@ -117,7 +117,7 @@ export default function Contact() {
 
   return (
     <ParallaxBackground>
-      <div id="contact" className="w-full px-[6%] md:px-[8%] xl:px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
+      <div id="contact" className="w-full overflow-x-clip px-[6%] md:px-[8%] xl:px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
 
         <SectionHeading eyebrow="Contáctame" title="Ponte en contacto" className="mb-16 max-w-3xl">
           <p className="text-center max-w-2xl mx-auto text-[#1f2937]/80 dark:text-gray-300 text-lg">

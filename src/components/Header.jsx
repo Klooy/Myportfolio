@@ -38,7 +38,7 @@ export default function Header({ ready = true }) {
                         variants={container}
                         initial="hidden"
                         animate={ready ? 'show' : 'hidden'}
-                        className="order-2 flex flex-col items-center gap-6 pb-20 text-center font-montserrat text-[#1f2937] dark:text-white lg:order-1 lg:items-start lg:justify-center lg:pb-0 lg:pt-24 lg:text-left"
+                        className="order-2 flex min-w-0 flex-col items-center gap-5 pb-16 text-center sm:gap-6 sm:pb-20 font-montserrat text-[#1f2937] dark:text-white lg:order-1 lg:items-start lg:justify-center lg:pb-0 lg:pt-24 lg:text-left"
                     >
                         <motion.h3
                             variants={item}
@@ -48,27 +48,29 @@ export default function Header({ ready = true }) {
                             <img src="./assets/hand-icon.png" alt="mano saludando" className="mb-1 ml-2 inline-block w-6 animate-bounce align-bottom" />
                         </motion.h3>
 
-                        <h1 className="overflow-hidden pb-2 text-4xl font-bold leading-tight sm:text-5xl lg:text-5xl xl:text-6xl">
+                        <h1 className="w-full overflow-hidden pb-2 text-[clamp(1.85rem,8.4vw,2.25rem)] font-bold leading-tight sm:text-5xl lg:text-5xl xl:text-6xl">
                             <motion.span
                                 variants={titleLine}
                                 className="animate-gradient block text-balance bg-gradient-to-r from-[#2563eb] via-[#1f2937] to-[#2563eb] bg-[length:200%_auto] bg-clip-text text-transparent dark:from-[#60a5fa] dark:via-white dark:to-[#60a5fa]"
                             >
-                                Ingeniero Full{'\u00A0'}Stack &amp; Forward{'\u00A0'}Deployed{'\u00A0'}Engineer
+                                {/* En escritorio, una frase por línea; en móvil el texto se reparte solo */}
+                                <span className="lg:block">Ingeniero Full Stack &amp; </span>
+                                <span className="lg:block">Forward Deployed Engineer</span>
                             </motion.span>
                         </h1>
 
                         <motion.p
                             variants={item}
-                            className="mx-auto max-w-2xl text-lg leading-relaxed text-[#1f2937]/80 dark:text-gray-300 lg:mx-0"
+                            className="mx-auto max-w-2xl text-base leading-relaxed text-[#1f2937]/80 dark:text-gray-300 sm:text-lg lg:mx-0"
                         >
                             Llevo software a producción de punta a punta, junto al negocio: un e-commerce con pagos a crédito en línea, un punto de venta SaaS multi-negocio y asistentes con IA. Trabajo con React, TypeScript, Node.js, PostgreSQL, Supabase y Python.
                         </motion.p>
 
-                        <motion.div variants={item} className="mt-2 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
-                            <Magnetic strength={0.25}>
+                        <motion.div variants={item} className="mt-2 flex w-full max-w-sm flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 lg:justify-start">
+                            <Magnetic strength={0.25} className="w-full sm:w-auto">
                             <motion.a
                                 href="#contact"
-                                className="group flex transform items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] px-8 py-3 font-semibold lg:px-6 text-white transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-[#2563eb]/50"
+                                className="group flex w-full transform items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] px-8 py-3 font-semibold sm:w-auto lg:px-6 text-white transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-[#2563eb]/50"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                             >
@@ -79,11 +81,11 @@ export default function Header({ ready = true }) {
                             </motion.a>
                             </Magnetic>
 
-                            <Magnetic strength={0.25}>
+                            <Magnetic strength={0.25} className="w-full sm:w-auto">
                             <motion.a
                                 href="./assets/CV_MFCF.pdf"
                                 download="CV_Michael_Felipe_Corrales.pdf"
-                                className="group relative flex transform items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] px-8 py-3 font-bold lg:px-6 text-white transition-all duration-300 hover:scale-110 hover:from-[#1d4ed8] hover:to-[#2563eb] hover:shadow-2xl hover:shadow-[#2563eb]/50"
+                                className="group relative flex w-full transform items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] px-8 py-3 font-bold sm:w-auto lg:px-6 text-white transition-all duration-300 hover:scale-110 hover:from-[#1d4ed8] hover:to-[#2563eb] hover:shadow-2xl hover:shadow-[#2563eb]/50"
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.95 }}
                                 animate={{
@@ -105,10 +107,10 @@ export default function Header({ ready = true }) {
                             </motion.a>
                             </Magnetic>
 
-                            <Magnetic strength={0.25}>
+                            <Magnetic strength={0.25} className="w-full sm:w-auto">
                             <motion.a
                                 href="#work"
-                                className="group flex transform items-center gap-2 rounded-full border-2 border-[#2563eb] px-8 py-3 font-semibold lg:px-6 text-[#2563eb] transition-all duration-300 hover:scale-105 hover:bg-[#2563eb]/10 dark:border-[#60a5fa] dark:text-[#60a5fa] dark:hover:bg-[#60a5fa]/10"
+                                className="group flex w-full transform items-center justify-center gap-2 rounded-full border-2 border-[#2563eb] px-8 py-3 font-semibold sm:w-auto lg:px-6 text-[#2563eb] transition-all duration-300 hover:scale-105 hover:bg-[#2563eb]/10 dark:border-[#60a5fa] dark:text-[#60a5fa] dark:hover:bg-[#60a5fa]/10"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                             >
@@ -122,7 +124,7 @@ export default function Header({ ready = true }) {
                     </motion.div>
 
                     {/* Retrato de teselas: apoyado en el borde inferior del héroe */}
-                    <div className="relative order-1 mt-20 h-[52svh] min-h-[320px] [-webkit-mask-image:linear-gradient(to_bottom,black_80%,transparent)] [mask-image:linear-gradient(to_bottom,black_80%,transparent)] sm:h-[60svh] lg:order-2 lg:mt-0 lg:h-auto lg:min-h-0 lg:pt-20 lg:[-webkit-mask-image:linear-gradient(to_bottom,black_88%,transparent)] lg:[mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
+                    <div className="relative order-1 mt-20 h-[44svh] min-h-[280px] [-webkit-mask-image:linear-gradient(to_bottom,black_80%,transparent)] [mask-image:linear-gradient(to_bottom,black_80%,transparent)] sm:h-[60svh] lg:order-2 lg:mt-0 lg:h-auto lg:min-h-0 lg:pt-20 lg:[-webkit-mask-image:linear-gradient(to_bottom,black_88%,transparent)] lg:[mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
                         <TilePortrait
                             src="./assets/hero-portrait.webp"
                             catSrc="./assets/hero-cat.webp"

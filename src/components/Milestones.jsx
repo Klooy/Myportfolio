@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import SectionHeading from './motion/SectionHeading';
 import { EASE_OUT, VIEWPORT_ONCE } from './motion/constants';
+import { useMediaQuery } from './motion/useMediaQuery';
 
 // Hitos recientes, con fechas tomadas de los repositorios y de la
 // documentación de cada proyecto.
@@ -55,6 +56,8 @@ const MILESTONES = [
 function Milestone({ milestone, index }) {
   const reduceMotion = useReducedMotion();
   const left = index % 2 === 0;
+  const wide = useMediaQuery('(min-width: 768px)');
+  const enterX = reduceMotion || !wide ? 0 : left ? -32 : 32;
 
   return (
     <li className={`relative pl-10 md:w-1/2 md:pl-0 ${left ? 'md:pr-14 md:text-right' : 'md:ml-auto md:pl-14'}`}>
@@ -74,8 +77,8 @@ function Milestone({ milestone, index }) {
         />
       )}
       <motion.div
-        initial={{ opacity: 0, x: reduceMotion ? 0 : left ? -32 : 32 }}
-        whileInView={{ opacity: 1, x: 0 }}
+        initial={{ opacity: 0, x: enterX, y: reduceMotion || wide ? 0 : 24 }}
+        whileInView={{ opacity: 1, x: 0, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: 0.8, ease: EASE_OUT }}
       >
@@ -107,7 +110,7 @@ export default function Milestones() {
   return (
     <section
       id="trayectoria"
-      className="w-full scroll-mt-20 px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[12%]"
+      className="w-full scroll-mt-20 overflow-x-clip px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[12%]"
     >
       <SectionHeading eyebrow="Trayectoria" title="Hitos recientes" className="mb-16 max-w-3xl">
         <p className="mx-auto max-w-2xl text-lg text-[#1f2937]/80 dark:text-gray-300">

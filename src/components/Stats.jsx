@@ -55,7 +55,7 @@ export default function Stats() {
     const reduceMotion = useReducedMotion();
 
     return (
-        <section className="w-full px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[12%]">
+        <section className="w-full overflow-x-clip px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[12%]">
             <SectionHeading eyebrow="En números" title="Lo que respalda mi trabajo" className="mb-14 max-w-3xl" />
 
             <dl ref={gridRef} className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-0">
@@ -88,7 +88,7 @@ export default function Stats() {
                                 )}
                                 {stat.label}
                             </motion.dt>
-                            <dd className="order-1 pt-6 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl lg:text-6xl">
+                            <dd className="order-1 pt-6 text-[clamp(1.85rem,9vw,2.25rem)] font-extrabold leading-tight tracking-tight tabular-nums sm:text-5xl lg:text-6xl">
                                 <span className="bg-gradient-to-br from-[#1f2937] to-[#2563eb] bg-clip-text text-transparent dark:from-white dark:to-[#60a5fa]">
                                     <CountUp value={stat.value} suffix={stat.suffix} run={inView} delay={delay} />
                                 </span>
