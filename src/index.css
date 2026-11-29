@@ -159,3 +159,20 @@ html.dark .intro-stage {
         display: none;
     }
 }
+
+/* Insignia giratoria del rol (RoleBadge) */
+.role-badge-ring {
+    animation: role-badge-spin 22s linear infinite;
+}
+
+@keyframes role-badge-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .role-badge-ring {
+        animation: none;
+    }
+}

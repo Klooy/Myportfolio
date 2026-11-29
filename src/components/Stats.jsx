@@ -1,125 +1,110 @@
 /* eslint-disable react/prop-types -- el proyecto no usa PropTypes */
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { Award, Users, Briefcase, TrendingUp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import SectionHeading from './motion/SectionHeading';
+import { EASE_OUT } from './motion/constants';
 
-export default function Stats() {
-    const [ref, inView] = useInView({
-        triggerOnce: true,
-        threshold: 0.3,
-    });
+// Cada cifra dice de dónde sale: así se puede comprobar.
+const STATS = [
+    { value: 5, suffix: '+', label: 'Años construyendo software', detail: 'Desarrollo web, datos y soporte TI.' },
+    { value: 15, suffix: '+', label: 'Proyectos entregados', detail: 'Para más de 10 clientes y negocios.' },
+    { value: 2, label: 'Tiendas en producción', detail: 'URBMAN y Pasarela Store, con pagos a crédito en línea.', live: true },
+    { value: 3000, suffix: '+', label: 'Pruebas automatizadas', detail: '929 en URBMAN y 2.166 en Merkapital.' },
+];
 
-    const stats = [
-        {
-            icon: <Briefcase className="w-8 h-8" />,
-            value: 5,
-            suffix: '+',
-            label: 'Años de Experiencia',
-            color: 'from-blue-500 to-cyan-500'
-        },
-        {
-            icon: <Award className="w-8 h-8" />,
-            value: 15,
-            suffix: '+',
-            label: 'Proyectos Completados',
-            color: 'from-purple-500 to-pink-500'
-        },
-        {
-            icon: <Users className="w-8 h-8" />,
-            value: 10,
-            suffix: '+',
-            label: 'Clientes Satisfechos',
-            color: 'from-orange-500 to-red-500'
-        },
-        {
-            icon: <TrendingUp className="w-8 h-8" />,
-            value: 100,
-            suffix: '%',
-            label: 'Tasa de Éxito',
-            color: 'from-green-500 to-emerald-500'
-        }
-    ];
-
-    return (
-        <section className="w-full px-[5%] sm:px-[8%] md:px-[12%] py-16 text-[#1f2937] dark:text-white font-montserrat relative overflow-hidden">
-            {/* Fondo decorativo */}
-            <div className="absolute inset-0 -z-10 opacity-10">
-                <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-[#2563eb] rounded-full mix-blend-multiply filter blur-3xl"></div>
-                <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#60a5fa] rounded-full mix-blend-multiply filter blur-3xl"></div>
-            </div>
-
-            <div ref={ref} className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
-                {stats.map((stat, index) => (
-                    <StatCard
-                        key={index}
-                        stat={stat}
-                        index={index}
-                        inView={inView}
-                    />
-                ))}
-            </div>
-        </section>
-    );
-}
-
+const formatNumber = (n) => n.toLocaleString('es-CO');
 const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
-function StatCard({ stat, index, inView }) {
-    const [count, setCount] = useState(0);
+// Cuenta hasta el valor con una curva que frena al final.
+function CountUp({ value, suffix = '', run, delay }) {
     const reduceMotion = useReducedMotion();
+    const [shown, setShown] = useState(0);
 
-    // Cuenta hacia arriba con una curva que frena al final (y escalonada por tarjeta).
     useEffect(() => {
-        if (!inView) return undefined;
+        if (!run) return undefined;
         if (reduceMotion) {
-            setCount(stat.value);
+            setShown(value);
             return undefined;
         }
-        const duration = 1800;
-        const delay = index * 120;
         let raf = 0;
         let start = 0;
         const tick = (now) => {
-            if (!start) start = now + delay;
-            const t = Math.max(0, (now - start) / duration);
-            setCount(Math.round(stat.value * easeOutExpo(t)));
+            if (!start) start = now + delay * 1000;
+            const t = Math.max(0, (now - start) / 1600);
+            setShown(Math.round(value * easeOutExpo(t)));
             if (t < 1) raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(raf);
-    }, [inView, stat.value, index, reduceMotion]);
+    }, [run, value, delay, reduceMotion]);
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
-            className="group relative"
-        >
-            {/* Card */}
-            <div className="relative bg-white/80 dark:bg-white/5 backdrop-blur-sm border-2 border-gray-200 dark:border-white/10 rounded-2xl p-6 hover:shadow-2xl hover:border-[#2563eb]/50 dark:hover:border-[#60a5fa]/50 transition-all duration-500 hover:-translate-y-2">
+        <>
+            <span className="sr-only">{formatNumber(value)}{suffix}</span>
+            <span aria-hidden="true">
+                {formatNumber(shown)}
+                {suffix}
+            </span>
+        </>
+    );
+}
 
-                {/* Icono con gradiente */}
-                <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${stat.color} text-white mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                    {stat.icon}
-                </div>
+export default function Stats() {
+    const gridRef = useRef(null);
+    const inView = useInView(gridRef, { once: true, margin: '0px 0px -15% 0px' });
+    const reduceMotion = useReducedMotion();
 
-                {/* Número animado */}
-                <div className="mb-2">
-                    <span className={`text-4xl md:text-5xl font-bold tabular-nums bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
-                        {count}{stat.suffix}
-                    </span>
-                </div>
+    return (
+        <section className="w-full px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[12%]">
+            <SectionHeading eyebrow="En números" title="Lo que respalda mi trabajo" className="mb-14 max-w-3xl" />
 
-                {/* Label */}
-                <p className="text-sm md:text-base text-[#1f2937]/70 dark:text-gray-300 font-medium">
-                    {stat.label}
-                </p>
-
-                {/* Efecto de brillo en hover */}
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000"></div>
-            </div>
-        </motion.div>
+            <dl ref={gridRef} className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-0">
+                {STATS.map((stat, i) => {
+                    const delay = reduceMotion ? 0 : i * 0.12;
+                    return (
+                        <div
+                            key={stat.label}
+                            className="relative flex flex-col border-black/10 dark:border-white/10 lg:px-8 lg:[&:not(:first-child)]:border-l"
+                        >
+                            {/* Línea superior que se dibuja al entrar en pantalla */}
+                            <motion.span
+                                aria-hidden="true"
+                                className="absolute left-0 top-0 h-px w-full origin-left bg-gradient-to-r from-[#2563eb] to-[#60a5fa]"
+                                initial={{ scaleX: reduceMotion ? 1 : 0 }}
+                                animate={inView ? { scaleX: 1 } : undefined}
+                                transition={{ duration: 1.1, delay, ease: EASE_OUT }}
+                            />
+                            <motion.dt
+                                className="order-2 mt-3 flex items-center gap-2 font-semibold leading-snug"
+                                initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+                                animate={inView ? { opacity: 1, y: 0 } : undefined}
+                                transition={{ duration: 0.7, delay: delay + 0.3, ease: EASE_OUT }}
+                            >
+                                {stat.live && (
+                                    <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+                                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                                    </span>
+                                )}
+                                {stat.label}
+                            </motion.dt>
+                            <dd className="order-1 pt-6 text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl lg:text-6xl">
+                                <span className="bg-gradient-to-br from-[#1f2937] to-[#2563eb] bg-clip-text text-transparent dark:from-white dark:to-[#60a5fa]">
+                                    <CountUp value={stat.value} suffix={stat.suffix} run={inView} delay={delay} />
+                                </span>
+                            </dd>
+                            <motion.dd
+                                className="order-3 mt-1.5 text-sm leading-relaxed text-[#1f2937]/65 dark:text-gray-400"
+                                initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+                                animate={inView ? { opacity: 1, y: 0 } : undefined}
+                                transition={{ duration: 0.7, delay: delay + 0.4, ease: EASE_OUT }}
+                            >
+                                {stat.detail}
+                            </motion.dd>
+                        </div>
+                    );
+                })}
+            </dl>
+        </section>
     );
 }

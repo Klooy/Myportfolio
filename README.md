@@ -110,6 +110,14 @@ Enlaces a redes sociales y contacto.
 - `public/assets/hero-cat.webp`: la figura del easter egg, también con fondo transparente.
 - `public/assets/hero-atlas.webp`: collage de 1024×1024 con 4 recortes de capturas de proyectos en cuadrícula 2×2. Conviene usar zonas con color y detalle de interfaz.
 
+## 🧭 Enfoque y trayectoria
+
+- **Forward Deployed Engineering:** el héroe, "Sobre mí" y la insignia giratoria (`RoleBadge`, texto en SVG) reflejan el enfoque actual.
+- **En números** (`Stats`): solo cifras con respaldo, cada una con su origen (tiendas en producción, pruebas automatizadas de URBMAN y Merkapital).
+- **Servicios** (`Services`): filas numeradas que se despliegan (producto de punta a punta, integraciones y pagos, IA aplicada, datos y finanzas, infraestructura y soporte).
+- **Trayectoria** (`Milestones`): hitos de 2026 con una línea que se dibuja con el scroll.
+- **Vista previa al compartir:** meta descripción y Open Graph con `public/og-image.jpg` (1200 × 630, generada del héroe).
+
 ## 🎞️ Movimiento al hacer scroll
 
 Piezas reutilizables en `src/components/motion/`:
