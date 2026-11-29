@@ -59,6 +59,8 @@ npm run build
 ### 1. **Header**
 Sección de bienvenida con presentación personal y botones de acción rápida con efectos de brillo y animación.
 
+El retrato está dibujado con WebGL2 como un mosaico de teselas (ver [Intro y retrato de teselas](#-intro-y-retrato-de-teselas)).
+
 ### 2. **About (Sobre mí)**
 Información profesional, educación, experiencia y herramientas/tecnologías utilizadas. Incluye botón de descarga de CV con efectos visuales llamativos.
 
@@ -86,6 +88,24 @@ Formulario funcional para contacto directo mediante Web3Forms.
 
 ### 7. **Footer**
 Enlaces a redes sociales y contacto.
+
+## ✨ Intro y retrato de teselas
+
+**Intro** (`src/components/Intro.jsx`): un punto cae y rebota sobre cada letra de "Klooy" mientras aparecen (con *squash & stretch*), aterriza como el punto de ".Dev" y la pantalla se cierra en un círculo sobre él. Toda la animación es una función del tiempo, sin librerías.
+- Solo se ve la primera vez por sesión (`sessionStorage`), se puede saltar (botón, clic, Enter, Espacio o Escape) y no aparece con `prefers-reduced-motion` ni al entrar con un enlace a una sección (`/#contact`).
+- El scroll queda bloqueado mientras dura.
+
+**Retrato** (`src/components/hero/`): la foto recortada se reduce a una cuadrícula y cada celda se dibuja como un punto WebGL (`gl.POINTS`):
+- El tamaño de cada tesela depende del brillo (efecto *halftone*). En tema oscuro las teselas emiten luz; en tema claro son tinta.
+- El color de cada tesela sale de un trocito de las capturas de los proyectos (`hero-atlas.webp`).
+- Al cargar, las teselas vuelan desde el aire hasta formar la cara. El puntero las aparta y al hacer scroll se dispersan.
+- **Easter egg:** al hacer clic (o tocar) sobre el retrato, las teselas viajan en una onda desde ese punto y forman a Mishi, el gato; otro clic devuelve el retrato. También funciona con teclado (Tab + Enter).
+- Sin WebGL2 se muestra la foto recortada. Con movimiento reducido, el retrato aparece ya formado y quieto.
+
+**Cambiar la foto o el atlas**
+- `public/assets/hero-portrait.webp`: foto con **fondo transparente** (cualquier herramienta de quitar fondos sirve), exportada a WebP con alfa, ~760 px de ancho. El busto debe tocar el borde inferior.
+- `public/assets/hero-cat.webp`: la figura del easter egg, también con fondo transparente.
+- `public/assets/hero-atlas.webp`: collage de 1024×1024 con 4 recortes de capturas de proyectos en cuadrícula 2×2. Conviene usar zonas con color y detalle de interfaz.
 
 ## 🎨 Tema Claro/Oscuro
 

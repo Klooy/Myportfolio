@@ -6,6 +6,17 @@
     <link rel="icon" type="image/svg+xml" href="/assets/dev-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MC Klooy.Dev</title>
+    <!-- Aplica el tema antes del primer pintado (evita el destello claro y que la intro arranque con el tema equivocado) -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.theme;
+          if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   <!-- Conexión previa para acelerar la carga de las fuentes -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

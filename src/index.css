@@ -23,3 +23,86 @@ body {
 html.dark body {
    background: #11001F; 
 }
+/* ───────────────
+   Intro: punto que rebota sobre "Klooy" y termina como el punto de ".Dev"
+   ─────────────── */
+.intro-stage {
+    --intro-bg: #f5f8fc;
+    --intro-ink-a: #111827;
+    --intro-ink-b: #2563eb;
+    --intro-dot: #2563eb;
+    background:
+        radial-gradient(60% 50% at 50% 45%, rgba(37, 99, 235, 0.08), transparent 70%),
+        var(--intro-bg);
+    cursor: pointer;
+}
+
+html.dark .intro-stage {
+    --intro-bg: #11001f;
+    --intro-ink-a: #ffffff;
+    --intro-ink-b: #93c5fd;
+    --intro-dot: #60a5fa;
+    background:
+        radial-gradient(60% 50% at 50% 45%, rgba(96, 165, 250, 0.12), transparent 70%),
+        var(--intro-bg);
+}
+
+.intro-word {
+    font-size: clamp(3.25rem, 15vw, 9.5rem);
+}
+
+/* El degradado va en cada letra (no en el contenedor) para que las
+   transformaciones de cada <span> se vean. */
+.intro-glyph {
+    background: linear-gradient(180deg, var(--intro-ink-a) 35%, var(--intro-ink-b) 130%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.intro-glyph--slot {
+    background: none;
+}
+
+.intro-dot,
+.intro-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.intro-dot {
+    background: var(--intro-dot);
+    box-shadow: 0 0 18px 2px color-mix(in srgb, var(--intro-dot) 55%, transparent);
+}
+
+.intro-ring {
+    border: 2px solid var(--intro-dot);
+}
+
+.intro-skip {
+    color: var(--intro-ink-a);
+    border: 1px solid color-mix(in srgb, var(--intro-ink-a) 25%, transparent);
+    background: color-mix(in srgb, var(--intro-bg) 70%, transparent);
+    opacity: 0;
+    animation: intro-skip-in 0.4s ease 0.8s forwards;
+}
+
+.intro-skip:hover,
+.intro-skip:focus-visible {
+    border-color: var(--intro-dot);
+    color: var(--intro-dot);
+    outline: none;
+}
+
+@keyframes intro-skip-in {
+    to {
+        opacity: 0.75;
+    }
+}

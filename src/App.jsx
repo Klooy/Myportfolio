@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import CustomCursor from './components/CustomCursor'
 import LenisScroll from './components/LenisScroll'
 import Navbar from './components/Navbar'
 import Header from './components/Header'
-import LoadingScreen from './components/LoadingScreen'
+import Intro from './components/Intro'
+import { shouldPlayIntro } from './components/introGate'
 
 // Lazy loading de componentes pesados
 const About = lazy(() => import('./components/About'))
@@ -29,18 +30,31 @@ function LoadingFallback() {
 }
 
 export default function App() {
+    // La intro solo se ve la primera vez por sesión (y nunca con movimiento reducido).
+    const [introActive, setIntroActive] = useState(shouldPlayIntro)
+    // El héroe espera a que la intro empiece a cerrarse para hacer su entrada.
+    const [heroReady, setHeroReady] = useState(() => !introActive)
+
     return (
         <>
-            <LoadingScreen />
             <BrowserRouter>
                 <Routes>
                     {/* Ruta principal - Portfolio */}
                     <Route path="/" element={
                         <>
+                            {introActive && (
+                                <Intro
+                                    onReveal={() => setHeroReady(true)}
+                                    onFinish={() => {
+                                        setHeroReady(true)
+                                        setIntroActive(false)
+                                    }}
+                                />
+                            )}
                             <CustomCursor />
                             <LenisScroll />
                             <Navbar />
-                            <Header />
+                            <Header ready={heroReady} />
                             <Suspense fallback={<LoadingFallback />}>
                                 <About />
                                 <Stats />
