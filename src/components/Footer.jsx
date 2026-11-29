@@ -1,5 +1,7 @@
 import { Linkedin, Facebook, Instagram, Github, Mail, Heart } from "lucide-react";
 import { motion } from "framer-motion";
+import PixelLogo from "./PixelLogo";
+import { DESKTOP_LINKS } from "./navLinks";
 
 export default function Footer() {
   const socialLinks = [
@@ -43,8 +45,7 @@ export default function Footer() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <img src="./assets/logo_dark.png" alt="Logo" className="w-36 mx-auto mb-2 dark:hidden" />
-          <img src="./assets/logo.png" alt="Logo" className="w-36 mx-auto mb-2 hidden dark:block" />
+          <PixelLogo className="mx-auto mb-5 w-60 sm:w-72" />
 
           {/* Email con efecto glow */}
           <motion.div
@@ -93,13 +94,13 @@ export default function Footer() {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.4 }}
           >
-            {['Inicio', 'Sobre mí', 'Servicios', 'Proyectos', 'Certificaciones', 'Contacto'].map((link, index) => (
+            {DESKTOP_LINKS.map(({ id, label }) => (
               <a
-                key={index}
-                href={`#${link.toLowerCase().replace(' ', '')}`}
+                key={id}
+                href={`#${id}`}
                 className="relative group hover:text-[#2563eb] dark:hover:text-[#60a5fa] transition-colors"
               >
-                {link}
+                {label}
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#2563eb] dark:bg-[#60a5fa] group-hover:w-full transition-all duration-300"></span>
               </a>
             ))}

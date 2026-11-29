@@ -3,18 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, ChevronRight, Menu, Moon, Sun, X } from 'lucide-react';
 import Magnetic from './motion/Magnetic';
 import { EASE_OUT } from './motion/constants';
-
-const LINKS = [
-  { id: 'top', label: 'Inicio', mobile: 'Inicio' },
-  { id: 'about', label: 'Sobre mí', mobile: 'Sobre mí' },
-  { id: 'services', label: 'Servicios', mobile: 'Servicios' },
-  { id: 'work', label: 'Proyectos', mobile: 'Mis proyectos' },
-  // En escritorio no cabe un enlace más: allí "Trayectoria" cuenta como "Proyectos".
-  { id: 'trayectoria', label: 'Trayectoria', mobile: 'Trayectoria', desktop: false },
-  { id: 'certifications', label: 'Certificaciones', mobile: 'Certificaciones' },
-  { id: 'contact', label: 'Contacto', mobile: 'Contáctame' },
-];
-const DESKTOP_LINKS = LINKS.filter((link) => link.desktop !== false);
+import { DESKTOP_LINKS, LINKS } from './navLinks';
 
 // Sección activa: la última cuyo borde superior ya pasó el 40 % de la pantalla.
 function currentSection() {

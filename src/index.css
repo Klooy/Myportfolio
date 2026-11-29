@@ -189,3 +189,77 @@ html.dark .intro-stage {
         animation: none;
     }
 }
+
+/* ───────────────
+   Logo de teselas del pie de página (PixelLogo).
+   --dx y --dy son la dispersión de cada tesela (en celdas) y --d, su retraso.
+   ─────────────── */
+.pixel-logo rect {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.pixel-logo:not(.is-in):not(.is-burst) rect {
+    opacity: 0;
+}
+
+.pixel-logo.is-in rect {
+    animation: pixel-gather 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+
+.pixel-logo.is-burst rect {
+    animation: pixel-burst 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) * 0.4) both;
+}
+
+@keyframes pixel-gather {
+    from {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.2);
+    }
+    60% {
+        opacity: 1;
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes pixel-burst {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    40% {
+        opacity: 0.6;
+        transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5)) scale(0.4);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Ícono MC: el mismo degradado del rol en el banner */
+.pixel-logo-stop-a {
+    stop-color: #1d4ed8;
+}
+
+.pixel-logo-stop-b {
+    stop-color: #7c3aed;
+}
+
+.dark .pixel-logo-stop-a {
+    stop-color: #60a5fa;
+}
+
+.dark .pixel-logo-stop-b {
+    stop-color: #c4b5fd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pixel-logo rect {
+        animation: none !important;
+        opacity: 1 !important;
+    }
+}
