@@ -1,8 +1,79 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Send, CheckCircle, AlertCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Send, CheckCircle, AlertCircle, Mail, Linkedin, Github, Instagram, ArrowUpRight } from 'lucide-react';
 import ScrollReveal from './ScrollReveal';
 import ParallaxBackground from './ParallaxBackground';
+import SectionHeading from './motion/SectionHeading';
+import Magnetic from './motion/Magnetic';
+import { EASE_OUT, VIEWPORT_ONCE } from './motion/constants';
+
+const CHANNELS = [
+  { label: 'Correo', value: 'mfcorrales26@gmail.com', href: 'mailto:mfcorrales26@gmail.com', icon: Mail },
+  { label: 'LinkedIn', value: 'in/mfcorrales', href: 'https://www.linkedin.com/in/mfcorrales/', icon: Linkedin },
+  { label: 'GitHub', value: 'github.com/Klooy', href: 'https://github.com/Klooy', icon: Github },
+  { label: 'Instagram', value: '@mc_klooy', href: 'https://www.instagram.com/mc_klooy/', icon: Instagram },
+];
+
+// Panel con los canales directos: cada fila sube desde detrás de una máscara
+// y al pasar el ratón se ilumina y aparece una flecha.
+function ContactPanel() {
+  const reduceMotion = useReducedMotion();
+  const group = {
+    hidden: {},
+    show: { transition: { staggerChildren: reduceMotion ? 0 : 0.08, delayChildren: reduceMotion ? 0 : 0.2 } },
+  };
+  const row = {
+    hidden: { y: reduceMotion ? '0%' : '105%', opacity: 0 },
+    show: { y: '0%', opacity: 1, transition: { duration: reduceMotion ? 0 : 0.85, ease: EASE_OUT } },
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: reduceMotion ? 0 : 1, ease: EASE_OUT }}
+      className="self-start overflow-hidden rounded-3xl border border-black/5 bg-white/70 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04]"
+    >
+      <div className="border-b border-black/5 px-6 py-5 dark:border-white/10 md:px-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2563eb] dark:text-[#60a5fa]">Contacto directo</p>
+        <p className="mt-2 text-sm text-[#1f2937]/70 dark:text-gray-400">Escríbeme por el canal que prefieras.</p>
+      </div>
+      <motion.ul
+        variants={group}
+        initial="hidden"
+        whileInView="show"
+        viewport={VIEWPORT_ONCE}
+        className="divide-y divide-black/5 dark:divide-white/10"
+      >
+        {CHANNELS.map(({ label, value, href, icon: Icon }) => {
+          const external = href.startsWith('http');
+          return (
+            <li key={label}>
+              <a
+                href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                className="group/row flex items-center justify-between gap-4 overflow-hidden px-6 py-5 transition-colors duration-500 hover:bg-[#2563eb]/[0.06] focus-visible:bg-[#2563eb]/[0.06] focus-visible:outline-none md:px-8"
+              >
+                <motion.span variants={row} className="flex min-w-0 items-center gap-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#2563eb]/10 text-[#2563eb] dark:bg-[#60a5fa]/10 dark:text-[#60a5fa]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.28em] text-[#1f2937]/50 dark:text-gray-500">{label}</span>
+                    <span className="block truncate text-base text-[#1f2937] transition-colors dark:text-white/85 dark:group-hover/row:text-white md:text-lg">{value}</span>
+                  </span>
+                </motion.span>
+                <ArrowUpRight className="h-5 w-5 shrink-0 -translate-x-2 text-[#2563eb] opacity-0 transition-all duration-500 group-hover/row:translate-x-0 group-hover/row:opacity-100 dark:text-[#60a5fa]" />
+              </a>
+            </li>
+          );
+        })}
+      </motion.ul>
+    </motion.div>
+  );
+}
 
 export default function Contact() {
   const [result, setResult] = useState("");
@@ -46,29 +117,22 @@ export default function Contact() {
 
   return (
     <ParallaxBackground>
-      <div id="contact" className="w-full px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
+      <div id="contact" className="w-full px-[6%] md:px-[8%] xl:px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
 
-        <ScrollReveal animation="slideDown" delay={0.1}>
-          <h4 className="text-center mb-2 text-lg font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-            Contáctame
-          </h4>
-        </ScrollReveal>
-        <ScrollReveal animation="slideDown" delay={0.2}>
-          <h2 className="text-center text-5xl mb-4 font-bold">
-            Ponte en contacto
-          </h2>
-        </ScrollReveal>
-        <ScrollReveal animation="slideUp" delay={0.3}>
-          <p className="text-center max-w-2xl mx-auto mt-5 mb-16 text-[#1f2937]/80 dark:text-gray-300 text-lg">
+        <SectionHeading eyebrow="Contáctame" title="Ponte en contacto" className="mb-16 max-w-3xl">
+          <p className="text-center max-w-2xl mx-auto text-[#1f2937]/80 dark:text-gray-300 text-lg">
             ¿Tienes un proyecto en mente? Me encantaría colaborar contigo. Déjame un mensaje y te responderé lo antes posible.
           </p>
-        </ScrollReveal>
+        </SectionHeading>
 
-        <ScrollReveal animation="scale" delay={0.4}>
-          <form onSubmit={onSubmit} className="max-w-2xl mx-auto">
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+        <ContactPanel />
+
+        <ScrollReveal animation="slideUp" delay={0.3}>
+          <form onSubmit={onSubmit} className="w-full">
             <input type="hidden" name="subject" value="Nuevo envío de formulario" />
 
-            <div className="grid grid-cols-auto gap-6 mt-10 mb-8">
+            <div className="grid grid-cols-auto gap-6 mb-8">
               <motion.input
                 type="text"
                 placeholder="Tu nombre"
@@ -96,7 +160,8 @@ export default function Contact() {
               whileFocus={{ scale: 1.01 }}
             ></motion.textarea>
 
-            <div className="flex justify-center">
+            <div className="flex justify-center lg:justify-start">
+              <Magnetic strength={0.25}>
               <motion.button
                 type='submit'
                 className="group relative py-3 px-10 flex items-center justify-center gap-2 bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-white font-bold rounded-full hover:shadow-2xl hover:shadow-[#2563eb]/50 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
@@ -123,6 +188,7 @@ export default function Contact() {
                   </>
                 )}
               </motion.button>
+              </Magnetic>
             </div>
 
             {/* Mensaje de resultado con animación */}
@@ -144,6 +210,7 @@ export default function Contact() {
             )}
           </form>
         </ScrollReveal>
+        </div>
       </div>
     </ParallaxBackground>
   );

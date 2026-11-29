@@ -106,3 +106,56 @@ html.dark .intro-stage {
         opacity: 0.75;
     }
 }
+
+/* ───────────────
+   Párrafo que se ilumina palabra a palabra con el scroll (ScrollWords).
+   --p avanza con el scroll y --i es el índice de cada palabra.
+   ─────────────── */
+.scroll-word {
+    opacity: clamp(0.16, calc((var(--p, 0) - var(--i)) / 2 + 0.16), 1);
+    transition: opacity 0.15s linear;
+}
+
+/* ───────────────
+   Cinta infinita de tecnologías (TechMarquee)
+   ─────────────── */
+.marquee {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-run var(--marquee-duration, 40s) linear infinite;
+    animation-direction: var(--marquee-direction, normal);
+}
+
+.marquee:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-run {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .marquee-track {
+        animation: none;
+        flex-wrap: wrap;
+        width: auto;
+        justify-content: center;
+    }
+    .marquee-track [data-copy] {
+        display: none;
+    }
+}

@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import ParallaxBackground from './ParallaxBackground';
 import TilePortrait from './hero/TilePortrait';
+import Magnetic from './motion/Magnetic';
 
 const PORTRAIT_LABEL =
     'Retrato de Michael Felipe Corrales Flórez formado por teselas con fragmentos de capturas de sus proyectos';
@@ -64,6 +65,7 @@ export default function Header({ ready = true }) {
                         </motion.p>
 
                         <motion.div variants={item} className="mt-2 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+                            <Magnetic strength={0.25}>
                             <motion.a
                                 href="#contact"
                                 className="group flex transform items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] px-8 py-3 font-semibold lg:px-6 text-white transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-[#2563eb]/50"
@@ -75,7 +77,9 @@ export default function Header({ ready = true }) {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                 </svg>
                             </motion.a>
+                            </Magnetic>
 
+                            <Magnetic strength={0.25}>
                             <motion.a
                                 href="./assets/CV_MFCF.pdf"
                                 download="CV_Michael_Felipe_Corrales.pdf"
@@ -99,7 +103,9 @@ export default function Header({ ready = true }) {
                                 </svg>
                                 <span className="relative z-10">Descargar CV</span>
                             </motion.a>
+                            </Magnetic>
 
+                            <Magnetic strength={0.25}>
                             <motion.a
                                 href="#work"
                                 className="group flex transform items-center gap-2 rounded-full border-2 border-[#2563eb] px-8 py-3 font-semibold lg:px-6 text-[#2563eb] transition-all duration-300 hover:scale-105 hover:bg-[#2563eb]/10 dark:border-[#60a5fa] dark:text-[#60a5fa] dark:hover:bg-[#60a5fa]/10"
@@ -111,6 +117,7 @@ export default function Header({ ready = true }) {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                 </svg>
                             </motion.a>
+                            </Magnetic>
                         </motion.div>
                     </motion.div>
 

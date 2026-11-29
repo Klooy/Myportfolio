@@ -1,573 +1,481 @@
-import React from "react";
-import { ExternalLink, X, Github, Globe } from "lucide-react";
+/* eslint-disable react/prop-types -- el proyecto no usa PropTypes */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowUpRight, Github, Lock, X, Globe } from 'lucide-react';
+import SectionHeading from './motion/SectionHeading';
+import Magnetic from './motion/Magnetic';
+import { EASE_OUT, VIEWPORT_ONCE } from './motion/constants';
 
-export default function Work() {
+// Proyectos destacados: filas grandes que alternan imagen y texto.
+const FEATURED = [
+  {
+    slug: 'urbman',
+    name: 'URBMAN',
+    category: 'E-commerce con IA',
+    image: './assets/projects/urbman.webp',
+    description:
+      'Tienda multicategoría de calzado, ropa y accesorios para Colombia, con pagos a crédito (Addi y Sistecrédito) y un agente de IA con Gemini que atiende a los clientes. Monorepo con tienda, panel administrativo y API propia.',
+    fullDescription:
+      'E-commerce de calzado, ropa y accesorios con envíos a toda Colombia. La tienda (React + Vite + TypeScript) se apoya en una API propia en Hono + PostgreSQL que concentra el negocio: catálogo, inventario, pedidos, devoluciones, pagos, comprobantes, reseñas y seguimiento. El panel administrativo cubre inventario, kardex, despachos, devoluciones, soporte y clientes, y un agente de IA con Gemini (en pruebas) atenderá a los clientes y gestionará pedidos. La siguiente fase integra WhatsApp, Instagram, Facebook y X en un sistema omnicanal.',
+    technologies: ['React', 'TypeScript', 'Vite', 'Hono', 'PostgreSQL', 'Gemini AI'],
+    features: [
+      'Tienda multicategoría con seguimiento de pedidos',
+      'Pagos a crédito con Addi y Sistecrédito, y transferencia por llaves',
+      'Panel admin: inventario, kardex, despachos, devoluciones y soporte',
+      'API propia en Hono + PostgreSQL con migraciones',
+      'Agente de IA con Gemini para atención y pedidos',
+      'Despliegue en VPS con nginx',
+    ],
+    privateRepo: true,
+  },
+  {
+    slug: 'merkapital',
+    name: 'Merkapital',
+    category: 'SaaS · Punto de venta',
+    image: './assets/projects/merkapital.webp',
+    description:
+      'Sistema de punto de venta multi-negocio (KashApp) para emprendedores: ventas, inventario con variaciones, caja, gastos, clientes y reportes, con cuatro vistas según el rol y los datos de cada negocio aislados. PWA mobile-first.',
+    fullDescription:
+      'Sistema de punto de venta y gestión comercial construido como SaaS multi-negocio (PWA). Cada negocio opera aislado en la misma base de datos gracias a Row Level Security en Supabase. Ofrece cuatro vistas según el rol (SuperAdmin, propietario, vendedor y colaborador) y módulos de ventas, pedidos, inventario con variaciones, proveedores, clientes con puntos, gastos, caja, equipo y reportes, con una landing pública para captar nuevos negocios.',
+    technologies: ['React 19', 'Vite', 'Supabase', 'PostgreSQL · RLS', 'PWA', 'Recharts'],
+    features: [
+      'Multi-negocio con aislamiento real de datos (RLS)',
+      'Cuatro roles: SuperAdmin, propietario, vendedor y colaborador',
+      'Inventario con variaciones (color × talla) y galería de fotos',
+      'Caja, gastos, cartera y reportes con gráficas',
+      'Recordatorios de cobro por WhatsApp',
+      'PWA instalable, pensada primero para el móvil',
+    ],
+    demo: 'https://merkapital-alpha.vercel.app',
+    demoLabel: 'Ver demo',
+    privateRepo: true,
+  },
+  {
+    slug: 'neo',
+    name: 'NEO',
+    category: 'Asistente de IA de escritorio',
+    image: './assets/projects/neo.webp',
+    description:
+      'Asistente para Windows que conversa por voz en tiempo real, muestra una interfaz holográfica y controla el sistema. Usa Gemini Live para la voz y la visión, y delega el razonamiento pesado y el código a Claude.',
+    fullDescription:
+      'Asistente de IA de escritorio para Windows con voz en tiempo real, interfaz holográfica (orbe y widgets) y control profundo del sistema. Gemini Live es su cerebro de voz, Gemini Vision analiza la pantalla y la cámara, y las tareas pesadas y la generación de código se delegan a Claude CLI. También se puede usar desde el celular por Telegram y aprende procedimientos nuevos que guarda como "skills".',
+    technologies: ['Python', 'PyQt6', 'Gemini Live', 'Claude CLI', 'Vosk', 'OpenCV'],
+    features: [
+      'Conversación por voz en tiempo real',
+      'Interfaz holográfica con orbe, widgets y temas',
+      'Control del sistema: aplicaciones, archivos y terminal',
+      'Análisis de pantalla y cámara',
+      'Acceso remoto por Telegram',
+      'Skills: aprende y guarda procedimientos nuevos',
+    ],
+    privateRepo: true,
+  },
+  {
+    slug: 'pasarela',
+    name: 'Pasarela Store',
+    category: 'E-commerce de moda',
+    status: 'En producción',
+    image: './assets/projects/pasarela.webp',
+    description:
+      'Tienda de calzado en producción real: pagos financiados con ADDI, inventario por talla y color, panel administrativo y notificaciones automáticas, optimizada para SEO.',
+    fullDescription:
+      'Plataforma de comercio electrónico completa para venta de calzado en producción real. Integra pagos con ADDI (financiación), gestión de inventario complejo (talla/color), panel administrativo avanzado y notificaciones automáticas. Optimizada para SEO y experiencia de usuario.',
+    technologies: ['React 18', 'Vite 7', 'Supabase', 'TailwindCSS 3', 'Redux Toolkit', 'ADDI Payments'],
+    features: [
+      'Integración pagos ADDI (Cuotas sin tarjeta)',
+      'Gestión de stock multinivel (Color/Talla)',
+      'Panel administrativo protegido y completo',
+      'Notificaciones automáticas (EmailJS/Web3Forms)',
+      'Marketing: Carruseles programables',
+      'SEO y Meta Tags dinámicos',
+    ],
+    demo: 'https://pasarela-store.vercel.app/',
+    demoLabel: 'Visitar tienda',
+    github: 'https://github.com/Klooy/PASARELA-STORE',
+  },
+];
 
-  const work = [
-    {
-      name: 'Cúspide Store',
-      icon: './assets/cuspidestore.png',
-      description: 'E-commerce React + Supabase',
-      fullDescription: 'Plataforma de e-commerce completa desarrollada con React y Supabase. Incluye gestión de productos, carrito de compras, autenticación de usuarios y procesamiento de pedidos en tiempo real.',
-      technologies: ['React', 'Supabase', 'TailwindCSS', 'JavaScript'],
-      features: [
-        'Catálogo de productos dinámico',
-        'Carrito de compras interactivo',
-        'Autenticación de usuarios',
-        'Panel de administración',
-        'Base de datos en tiempo real'
-      ],
-      demo: 'https://cuspide-store-demo.vercel.app/',
-      github: 'https://github.com/Klooy/cuspide-store',
-    },
-    {
-      name: 'CaféGest',
-      icon: './assets/cafegest.png',
-      description: 'Sistema de Gestión Cafetera',
-      fullDescription: 'Sistema web completo para la gestión integral de parcelas cafeteras. Desarrollado para el control detallado de producción, ventas e insumos. Incluye dashboard interactivo, control de recolección, facturación y gestión de inventarios con persistencia local.',
-      technologies: ['HTML5', 'CSS3', 'JavaScript ES6+', 'LocalStorage', 'Chart.js', 'JSPDF'],
-      features: [
-        'Dashboard interactivo con estadísticas',
-        'Módulo de recolección y pagos',
-        'Facturación y control de ventas',
-        'Gestión de inventario de insumos',
-        'Exportación a Excel y PDF'
-      ],
-      demo: 'https://sistema-parcela.netlify.app/menu.html',
-      github: 'https://github.com/Klooy/sistema-cafetera',
-    },
-    {
-      name: 'Portfolio Desktop',
-      icon: './assets/PortfolioTypeDeskopt.png',
-      description: 'Portafolio Personal Interactivo',
-      fullDescription: 'Portafolio moderno y responsivo diseñado con un enfoque mobile-first. Cuenta con detección automática de tema claro/oscuro, certificaciones interactivas con efecto 3D, y animaciones fluidas para una experiencia de usuario premium.',
-      technologies: ['React 18', 'Vite', 'TailwindCSS', 'Lucide React', 'EmailJS', 'Web3Forms'],
-      features: [
-        'Certificaciones interactivas 3D',
-        'Tema claro/oscuro automático',
-        'Formulario de contacto funcional',
-        'Diseño responsive y optimizado',
-        'Animaciones y efectos visuales'
-      ],
-      demo: 'https://my-portfolio-mc.netlify.app/',
-      github: 'https://github.com/Klooy/portfolio-desktop',
-    },
-    {
-      name: 'Pasarela Store',
-      icon: './assets/pasarela.webp',
-      description: 'E-commerce de Moda en Producción',
-      fullDescription: 'Plataforma de comercio electrónico completa para venta de calzado en producción real. Integra pagos con ADDI (financiación), gestión de inventario complejo (talla/color), panel administrativo avanzado y notificaciones automáticas. Optimizada para SEO y experiencia de usuario.',
-      technologies: ['React 18', 'Vite 7', 'Supabase', 'TailwindCSS 3', 'Redux Toolkit', 'ADDI Payments'],
-      features: [
-        'Integración pagos ADDI (Cuotas sin tarjeta)',
-        'Gestión de stock multinivel (Color/Talla)',
-        'Panel administrativo protegido y completo',
-        'Notificaciones automáticas (EmailJS/Web3Forms)',
-        'Marketing: Carruseles programables',
-        'SEO y Meta Tags dinámicos'
-      ],
-      demo: 'https://pasarela-store.vercel.app/',
-      github: 'https://github.com/Klooy/PASARELA-STORE',
-    }
-  ];
+// Otros proyectos: tarjetas compactas.
+const MORE = [
+  {
+    slug: 'cuspide',
+    name: 'Cúspide Store',
+    category: 'E-commerce React + Supabase',
+    image: './assets/projects/cuspide.webp',
+    description: 'Catálogo dinámico, carrito, autenticación y panel de administración con base de datos en tiempo real.',
+    fullDescription:
+      'Plataforma de e-commerce completa desarrollada con React y Supabase. Incluye gestión de productos, carrito de compras, autenticación de usuarios y procesamiento de pedidos en tiempo real.',
+    technologies: ['React', 'Supabase', 'TailwindCSS', 'JavaScript'],
+    features: [
+      'Catálogo de productos dinámico',
+      'Carrito de compras interactivo',
+      'Autenticación de usuarios',
+      'Panel de administración',
+      'Base de datos en tiempo real',
+    ],
+    demo: 'https://cuspide-store-demo.vercel.app/',
+    github: 'https://github.com/Klooy/cuspide-store',
+  },
+  {
+    slug: 'cafegest',
+    name: 'CaféGest',
+    category: 'Sistema de gestión cafetera',
+    image: './assets/projects/cafegest.webp',
+    description: 'Producción, recolección, ventas e insumos de parcelas cafeteras, con dashboard y exportación a Excel y PDF.',
+    fullDescription:
+      'Sistema web completo para la gestión integral de parcelas cafeteras. Desarrollado para el control detallado de producción, ventas e insumos. Incluye dashboard interactivo, control de recolección, facturación y gestión de inventarios con persistencia local.',
+    technologies: ['HTML5', 'CSS3', 'JavaScript ES6+', 'LocalStorage', 'Chart.js', 'JSPDF'],
+    features: [
+      'Dashboard interactivo con estadísticas',
+      'Módulo de recolección y pagos',
+      'Facturación y control de ventas',
+      'Gestión de inventario de insumos',
+      'Exportación a Excel y PDF',
+    ],
+    demo: 'https://sistema-parcela.netlify.app/menu.html',
+    github: 'https://github.com/Klooy/sistema-cafetera',
+  },
+  {
+    slug: 'portfolio-desktop',
+    name: 'Portfolio Desktop',
+    category: 'Portafolio interactivo',
+    image: './assets/projects/portfolio-desktop.webp',
+    description: 'Portafolio con estilo de escritorio, tema claro/oscuro automático y certificaciones con efecto 3D.',
+    fullDescription:
+      'Portafolio moderno y responsivo diseñado con un enfoque mobile-first. Cuenta con detección automática de tema claro/oscuro, certificaciones interactivas con efecto 3D, y animaciones fluidas para una experiencia de usuario premium.',
+    technologies: ['React 18', 'Vite', 'TailwindCSS', 'Lucide React', 'EmailJS', 'Web3Forms'],
+    features: [
+      'Certificaciones interactivas 3D',
+      'Tema claro/oscuro automático',
+      'Formulario de contacto funcional',
+      'Diseño responsive y optimizado',
+      'Animaciones y efectos visuales',
+    ],
+    demo: 'https://my-portfolio-mc.netlify.app/',
+    github: 'https://github.com/Klooy/portfolio-desktop',
+  },
+];
 
-  const [stopScroll, setStopScroll] = React.useState(false);
-  const [selectedProject, setSelectedProject] = React.useState(null);
-  const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [activeFilter, setActiveFilter] = React.useState('Todos');
-  const [currentIndex, setCurrentIndex] = React.useState(0);
+const PRIMARY_BTN =
+  'inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#2563eb]/25 transition hover:shadow-[#2563eb]/50';
+const OUTLINE_BTN =
+  'inline-flex items-center gap-2 rounded-full border-2 border-[#2563eb] px-5 py-2 text-sm font-semibold text-[#2563eb] transition hover:bg-[#2563eb]/10 dark:border-[#60a5fa] dark:text-[#60a5fa] dark:hover:bg-[#60a5fa]/10';
 
-  // Extraer todas las tecnologías únicas
-  const allTechnologies = ['Todos', ...new Set(work.flatMap(project => project.technologies))];
+// En las tarjetas compactas los botones son más pequeños para caber en una fila.
+const COMPACT = (classes) => classes.replace('px-6 py-2.5', 'px-4 py-2').replace('px-5 py-2', 'px-3.5 py-1.5').replace('text-sm', 'text-xs');
 
-  // Filtrar proyectos según la tecnología seleccionada
-  const filteredWork = activeFilter === 'Todos'
-    ? work
-    : work.filter(project => project.technologies.includes(activeFilter));
+function ProjectLinks({ project, onDetails, compact = false }) {
+  const primary = compact ? COMPACT(PRIMARY_BTN) : PRIMARY_BTN;
+  const outline = compact ? COMPACT(OUTLINE_BTN) : OUTLINE_BTN;
+  return (
+    <div className={`flex flex-wrap items-center ${compact ? 'gap-2' : 'gap-3'}`}>
+      {project.demo && (
+        <Magnetic strength={0.25}>
+          <a href={project.demo} target="_blank" rel="noopener noreferrer" className={primary}>
+            {project.demoLabel ?? 'Ver demo'}
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </Magnetic>
+      )}
+      {project.github && (
+        <a href={project.github} target="_blank" rel="noopener noreferrer" className={outline}>
+          <Github className="h-4 w-4" />
+          Código
+        </a>
+      )}
+      {project.privateRepo && !compact && (
+        <span className="inline-flex items-center gap-1.5 text-sm text-[#1f2937]/60 dark:text-gray-400">
+          <Lock className="h-4 w-4" />
+          Código privado
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => onDetails(project)}
+        className="ml-1 text-sm font-semibold text-[#1f2937]/70 underline decoration-[#2563eb]/40 underline-offset-4 transition hover:text-[#2563eb] hover:decoration-[#2563eb] dark:text-gray-300 dark:hover:text-[#60a5fa]"
+      >
+        Detalles
+      </button>
+    </div>
+  );
+}
 
-  const openModal = (project) => {
-    setSelectedProject(project);
-    setIsModalOpen(true);
-    document.body.style.overflow = 'hidden'; // Prevent background scroll
+function FeaturedProject({ project, index, onDetails }) {
+  const reduceMotion = useReducedMotion();
+  const frameRef = useRef(null);
+  // La imagen se mueve un poco más lento que la página (parallax dentro del marco).
+  const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['-5%', '5%']);
+  const even = index % 2 === 0;
+
+  const group = {
+    hidden: {},
+    show: { transition: { staggerChildren: reduceMotion ? 0 : 0.1 } },
   };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedProject(null);
-    document.body.style.overflow = 'unset';
+  const item = {
+    hidden: { opacity: 0, y: reduceMotion ? 0 : 28 },
+    show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0 : 0.8, ease: EASE_OUT } },
   };
 
   return (
-    <>
-      <style>{`
-
-        .marquee-inner {
-          animation: marqueeScroll linear infinite;
-        }
-
-        @keyframes marqueeScroll {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
-        }
-
-        .modal-enter {
-          animation: modalEnter 0.3s ease-out;
-        }
-
-        @keyframes modalEnter {
-          from {
-            opacity: 0;
-            transform: scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-
-        /* Mejorar scroll en el modal */
-        .modal-scroll-content {
-          -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
-          overscroll-behavior: contain; /* Prevenir scroll del fondo */
-          scroll-behavior: smooth; /* Scroll suave */
-        }
-
-        /* Personalizar scrollbar para mejor UX */
-        .modal-scroll-content::-webkit-scrollbar {
-          width: 8px;
-        }
-
-        .modal-scroll-content::-webkit-scrollbar-track {
-          background: rgba(0, 0, 0, 0.1);
-          border-radius: 4px;
-        }
-
-        .modal-scroll-content::-webkit-scrollbar-thumb {
-          background: rgba(37, 99, 235, 0.5);
-          border-radius: 4px;
-        }
-
-        .modal-scroll-content::-webkit-scrollbar-thumb:hover {
-          background: rgba(37, 99, 235, 0.7);
-        }
-
-        /* Scrollbar para tema oscuro */
-        .dark .modal-scroll-content::-webkit-scrollbar-thumb {
-          background: rgba(96, 165, 250, 0.5);
-        }
-
-        .dark .modal-scroll-content::-webkit-scrollbar-thumb:hover {
-          background: rgba(96, 165, 250, 0.7);
-        }
-
-        /* Animaciones para el caso de éxito */
-        @keyframes pulse-glow {
-          0%, 100% {
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6),
-                        0 0 40px rgba(255, 215, 0, 0.4),
-                        inset 0 0 10px rgba(255, 215, 0, 0.3);
-          }
-          50% {
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8),
-                        0 0 60px rgba(255, 215, 0, 0.6),
-                        inset 0 0 15px rgba(255, 215, 0, 0.5);
-          }
-        }
-
-        @keyframes shimmer {
-          0% {
-            background-position: -200% center;
-          }
-          100% {
-            background-position: 200% center;
-          }
-        }
-
-        @keyframes badge-pulse {
-          0%, 100% {
-            transform: scale(1);
-          }
-          50% {
-            transform: scale(1.05);
-          }
-        }
-
-        .success-case-border {
-          animation: pulse-glow 3s ease-in-out infinite;
-        }
-
-        .success-badge {
-          background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
-          background-size: 200% 200%;
-          animation: shimmer 3s linear infinite, badge-pulse 2s ease-in-out infinite;
-        }
-
-        .success-ribbon {
-          position: relative;
-          overflow: hidden;
-        }
-
-        .success-ribbon::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: -100%;
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-          animation: ribbon-shine 3s ease-in-out infinite;
-        }
-
-        @keyframes ribbon-shine {
-          0% {
-            left: -100%;
-          }
-          50%, 100% {
-            left: 100%;
-          }
-        }
-      `}</style>
-
-      <div
-        id="work"
-        className="w-full px-[12%] py-10 scroll-mt-20 text-[#1f2937] dark:text-white transition-colors duration-500"
+    <article className={`group flex flex-col items-center gap-10 lg:gap-16 ${even ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
+      <motion.div
+        ref={frameRef}
+        initial={{ opacity: 0, x: reduceMotion ? 0 : even ? -56 : 56 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: reduceMotion ? 0 : 1, ease: EASE_OUT }}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/5 bg-[#0b1120] shadow-2xl shadow-[#2563eb]/10 dark:border-white/10 lg:w-7/12"
       >
-        <h4 className="text-center mb-2 text-lg text-[#2563eb] dark:text-[#60a5fa]">
-          Mi portafolio
-        </h4>
-        <h2 className="text-center text-5xl mb-5 font-semibold">
-          Proyectos Destacados
-        </h2>
-        <p className="text-center max-w-2xl mx-auto mb-12 text-[#1f2937]/80 dark:text-gray-300">
-          Bienvenido a mi portafolio de desarrollo web. Explora una colección de
-          proyectos que reflejan mi experiencia y crecimiento en el desarrollo
-          front-end.
-        </p>
+        <motion.img
+          src={project.image}
+          alt={`Captura de ${project.name}`}
+          loading="lazy"
+          decoding="async"
+          style={{ y }}
+          className="absolute inset-x-0 -top-[6%] h-[112%] w-full object-cover object-top opacity-95 transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
+        />
+        {project.status && (
+          <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/65 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            {project.status}
+          </span>
+        )}
+      </motion.div>
 
-        {/* Filtros por tecnología - Mobile First */}
-        <div className="mb-8 max-w-4xl mx-auto">
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
-            {allTechnologies.map((tech) => (
-              <button
-                key={tech}
-                onClick={() => {
-                  setActiveFilter(tech);
-                  setCurrentIndex(0);
-                }}
-                className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 transform hover:scale-105 ${activeFilter === tech
-                  ? 'bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-white shadow-lg shadow-[#2563eb]/50'
-                  : 'bg-gray-100 dark:bg-white/5 text-[#1f2937] dark:text-white border-2 border-gray-200 dark:border-white/10 hover:border-[#2563eb]/50'
-                  }`}
-              >
-                {tech}
-              </button>
-            ))}
+      <motion.div
+        variants={group}
+        initial="hidden"
+        whileInView="show"
+        viewport={VIEWPORT_ONCE}
+        className="flex w-full flex-col items-start lg:w-5/12"
+      >
+        <motion.span variants={item} className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#2563eb] dark:text-[#60a5fa] md:text-sm">
+          {String(index + 1).padStart(2, '0')} · {project.category}
+        </motion.span>
+        <motion.h3 variants={item} className="mb-5 text-3xl font-extrabold tracking-tight text-[#1f2937] dark:text-white md:text-4xl lg:text-5xl">
+          {project.name}
+        </motion.h3>
+        <motion.p variants={item} className="mb-6 leading-relaxed text-[#1f2937]/75 dark:text-gray-300">
+          {project.description}
+        </motion.p>
+        <motion.ul variants={item} className="mb-8 flex flex-wrap gap-2" aria-label="Tecnologías">
+          {project.technologies.map((tech) => (
+            <li
+              key={tech}
+              className="rounded-full border border-[#2563eb]/20 bg-[#2563eb]/5 px-3 py-1 text-xs font-medium text-[#1f2937]/80 dark:border-white/10 dark:bg-white/5 dark:text-gray-300"
+            >
+              {tech}
+            </li>
+          ))}
+        </motion.ul>
+        <motion.div variants={item}>
+          <ProjectLinks project={project} onDetails={onDetails} />
+        </motion.div>
+      </motion.div>
+    </article>
+  );
+}
+
+function MoreProject({ project, index, onDetails }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: reduceMotion ? 0 : 0.8, delay: reduceMotion ? 0 : index * 0.1, ease: EASE_OUT }}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white/70 shadow-lg transition hover:-translate-y-1 hover:shadow-2xl dark:border-white/10 dark:bg-white/[0.04]"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden bg-[#0b1120]">
+        <img
+          src={project.image}
+          alt={`Captura de ${project.name}`}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-6">
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#2563eb] dark:text-[#60a5fa]">{project.category}</span>
+        <h3 className="text-xl font-bold text-[#1f2937] dark:text-white">{project.name}</h3>
+        <p className="flex-1 text-sm leading-relaxed text-[#1f2937]/75 dark:text-gray-300">{project.description}</p>
+        <div className="pt-2">
+          <ProjectLinks project={project} onDetails={onDetails} compact />
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+function ProjectModal({ project, onClose }) {
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKey = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: EASE_OUT }}
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-[#1e293b]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="relative h-56 flex-shrink-0 overflow-hidden sm:h-64">
+          <img src={project.image} alt="" className="h-full w-full object-cover object-top" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar detalles"
+            className="absolute right-4 top-4 z-10 rounded-full bg-black/50 p-2 text-white transition hover:bg-black/70"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <div className="absolute bottom-4 left-6 right-6">
+            <p className="mb-1 text-xs font-bold uppercase tracking-[0.25em] text-[#93c5fd]">{project.category}</p>
+            <h2 id="project-modal-title" className="text-3xl font-bold text-white">
+              {project.name}
+            </h2>
           </div>
-
-          {/* Contador de proyectos */}
-          <p className="text-center mt-4 text-sm text-gray-600 dark:text-gray-400">
-            Mostrando <span className="font-bold text-[#2563eb] dark:text-[#60a5fa]">{filteredWork.length}</span> {filteredWork.length === 1 ? 'proyecto' : 'proyectos'}
-          </p>
         </div>
 
-        {/* Indicadores de progreso (dots) - Mobile Friendly */}
-        {filteredWork.length > 1 && (
-          <div className="flex justify-center gap-2 mb-6">
-            {filteredWork.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentIndex(index)}
-                className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${index === currentIndex % filteredWork.length
-                  ? 'bg-[#2563eb] dark:bg-[#60a5fa] w-6 sm:w-8'
-                  : 'bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500'
-                  }`}
-                aria-label={`Ir al proyecto ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Carrusel horizontal */}
-        <div
-          className="overflow-hidden w-full relative max-w-6xl mx-auto"
-          onMouseEnter={() => setStopScroll(true)}
-          onMouseLeave={() => setStopScroll(false)}
-        >
-          <div
-            className="marquee-inner flex w-fit"
-            style={{
-              animationPlayState: stopScroll ? "paused" : "running",
-              animationDuration: filteredWork.length * 2500 + "ms"
-            }}
-          >
-            <div className="flex">
-              {[...filteredWork, ...filteredWork].map((project, index) => (
-                <div
-                  key={index}
-                  onClick={() => openModal(project)}
-                  className={`w-56 mx-4 h-[20rem] relative group rounded-lg overflow-hidden shadow-lg cursor-pointer transition-all duration-300 ${project.name === 'Pasarela Store'
-                    ? 'border-4 border-[#FFD700] success-case-border'
-                    : ''
-                    }`}
-                  style={{
-                    backgroundImage: `url(${project.icon})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}
-                >
-                  {/* Badge de Caso de Éxito */}
-                  {project.name === 'Pasarela Store' && (
-                    <div className="absolute top-0 right-0 z-20">
-                      <div className="success-badge success-ribbon text-[#8c2238] text-xs font-bold px-4 py-2 rounded-bl-lg shadow-lg">
-                        <span className="relative z-10 flex items-center gap-1">
-                          <span className="text-base">★</span>
-                          <span className="font-extrabold tracking-wide">CASO DE ÉXITO</span>
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Overlay mejorado para Pasarela Store */}
-                  <div className={`absolute bottom-0 left-0 w-full h-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 px-4 ${project.name === 'Pasarela Store'
-                    ? 'bg-gradient-to-t from-[#8c2238]/90 via-[#8c2238]/70 to-transparent'
-                    : 'bg-black/20'
-                    }`}>
-                    <h3 className="font-semibold text-lg text-white text-center">
-                      {project.name}
-                    </h3>
-                    <p className="text-sm text-white/80 text-center">
-                      {project.description}
-                    </p>
-                    <p className={`text-xs text-center mt-2 ${project.name === 'Pasarela Store'
-                      ? 'text-[#FFD700] font-semibold'
-                      : 'text-white/60'
-                      }`}>
-                      {project.name === 'Pasarela Store' ? '🛍️ En Producción Real' : 'Click para ver detalles'}
-                    </p>
-                  </div>
-                </div>
+        {/* data-lenis-prevent: el scroll suave de la página no secuestra la rueda aquí dentro */}
+        <div data-lenis-prevent className="flex-1 space-y-6 overflow-y-auto overscroll-contain p-6">
+          {project.status && (
+            <p className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              {project.status}
+            </p>
+          )}
+          <section>
+            <h3 className="mb-2 text-xl font-semibold text-[#1f2937] dark:text-white">Descripción</h3>
+            <p className="leading-relaxed text-[#1f2937]/80 dark:text-gray-300">{project.fullDescription}</p>
+          </section>
+          <section>
+            <h3 className="mb-3 text-xl font-semibold text-[#1f2937] dark:text-white">Tecnologías</h3>
+            <ul className="flex flex-wrap gap-2">
+              {project.technologies.map((tech) => (
+                <li key={tech} className="rounded-full bg-[#2563eb]/10 px-3 py-1 text-sm font-medium text-[#2563eb] dark:bg-[#60a5fa]/10 dark:text-[#60a5fa]">
+                  {tech}
+                </li>
               ))}
-            </div>
+            </ul>
+          </section>
+          <section>
+            <h3 className="mb-3 text-xl font-semibold text-[#1f2937] dark:text-white">Características principales</h3>
+            <ul className="space-y-2">
+              {project.features.map((feature) => (
+                <li key={feature} className="flex items-start text-[#1f2937]/80 dark:text-gray-300">
+                  <span className="mr-2 font-bold text-[#2563eb] dark:text-[#60a5fa]">✓</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#2563eb] px-6 py-3 font-medium text-white transition hover:bg-[#1d4ed8]"
+              >
+                <Globe className="h-5 w-5" />
+                {project.demoLabel ?? 'Ver demo'}
+              </a>
+            )}
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-[#2563eb] px-6 py-3 font-medium text-[#2563eb] transition hover:bg-[#2563eb]/10 dark:border-[#60a5fa] dark:text-[#60a5fa] dark:hover:bg-[#60a5fa]/10"
+              >
+                <Github className="h-5 w-5" />
+                Ver código
+              </a>
+            )}
+            {project.privateRepo && (
+              <p className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#1f2937]/15 px-6 py-3 text-sm text-[#1f2937]/60 dark:border-white/15 dark:text-gray-400">
+                <Lock className="h-4 w-4" />
+                Código privado
+              </p>
+            )}
           </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
 
-          {/* Gradientes para los bordes */}
-          <div className="absolute left-0 top-0 h-full w-20 z-10 pointer-events-none bg-gradient-to-r from-white dark:from-[#0f172a] to-transparent" />
-          <div className="absolute right-0 top-0 h-full w-20 z-10 pointer-events-none bg-gradient-to-l from-white dark:from-[#0f172a] to-transparent" />
+export default function Work() {
+  const [selected, setSelected] = useState(null);
+  const closeDetails = useCallback(() => setSelected(null), []);
+
+  return (
+    <section id="work" className="w-full scroll-mt-20 px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[10%]">
+      {/* Encabezado dividido: título a la izquierda, contexto a la derecha */}
+      <div className="mb-20 flex flex-col items-start justify-between gap-8 lg:mb-28 lg:flex-row lg:items-end">
+        <SectionHeading
+          align="left"
+          eyebrow="Mi portafolio"
+          title={['Proyectos', 'destacados']}
+          titleClassName="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight"
+        />
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.8, delay: 0.2, ease: EASE_OUT }}
+          className="max-w-md lg:pb-3"
+        >
+          <p className="mb-6 leading-relaxed text-[#1f2937]/75 dark:text-gray-300">
+            Productos reales: e-commerce con IA, un punto de venta SaaS, un asistente de escritorio y tiendas en producción. Cada uno resuelve un problema concreto de principio a fin.
+          </p>
+          <Magnetic strength={0.25}>
+            <a href="https://github.com/Klooy" target="_blank" rel="noopener noreferrer" className={OUTLINE_BTN}>
+              <Github className="h-4 w-4" />
+              Más en GitHub
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </Magnetic>
+        </motion.div>
+      </div>
+
+      <div className="flex flex-col gap-24 lg:gap-36">
+        {FEATURED.map((project, index) => (
+          <FeaturedProject key={project.slug} project={project} index={index} onDetails={setSelected} />
+        ))}
+      </div>
+
+      <div className="mt-28 lg:mt-36">
+        <h3 className="mb-10 text-center text-2xl font-bold tracking-tight sm:text-3xl">Otros proyectos</h3>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {MORE.map((project, index) => (
+            <MoreProject key={project.slug} project={project} index={index} onDetails={setSelected} />
+          ))}
         </div>
       </div>
 
-      {/* Modal */}
-      {isModalOpen && selectedProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-          onClick={closeModal}
-        >
-          <div
-            className="modal-enter bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header con imagen - Fixed */}
-            <div className="relative h-64 rounded-t-2xl overflow-hidden flex-shrink-0">
-              <img
-                src={selectedProject.icon}
-                alt={selectedProject.name}
-                className="w-full h-full object-cover"
-              />
-              <div className={`absolute inset-0 ${selectedProject.name === 'Pasarela Store'
-                ? 'bg-gradient-to-t from-[#8c2238]/80 via-[#8c2238]/40 to-transparent'
-                : 'bg-gradient-to-t from-black/60 to-transparent'
-                }`} />
-
-              {/* Badge de Caso de Éxito en el Modal */}
-              {selectedProject.name === 'Pasarela Store' && (
-                <div className="absolute top-4 left-4 z-20">
-                  <div className="success-badge success-ribbon text-[#8c2238] text-sm font-bold px-5 py-2.5 rounded-lg shadow-2xl">
-                    <span className="relative z-10 flex items-center gap-2">
-                      <span className="text-xl">★</span>
-                      <span className="font-extrabold tracking-wide">CASO DE ÉXITO</span>
-                      <span className="text-xs bg-[#8c2238] text-[#FFD700] px-2 py-0.5 rounded-full">EN PRODUCCIÓN</span>
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Botón cerrar */}
-              <button
-                onClick={closeModal}
-                className="absolute top-4 right-4 p-2 rounded-full bg-black/50 hover:bg-black/70 transition text-white z-20"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              {/* Título sobre la imagen */}
-              <div className="absolute bottom-4 left-6 right-6">
-                <h2 className={`text-3xl font-bold mb-1 ${selectedProject.name === 'Pasarela Store'
-                  ? 'text-[#FFD700] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]'
-                  : 'text-white'
-                  }`}>
-                  {selectedProject.name}
-                </h2>
-                <p className="text-white/90 text-sm">
-                  {selectedProject.description}
-                </p>
-              </div>
-            </div>
-
-            {/* Contenido Scrollable */}
-            <div className="modal-scroll-content overflow-y-auto flex-1 p-6 space-y-6">
-              {/* Alerta especial para Pasarela Store */}
-              {selectedProject.name === 'Pasarela Store' && (
-                <div className="bg-gradient-to-r from-[#8c2238]/10 via-[#FFD700]/10 to-[#8c2238]/10 border-2 border-[#FFD700]/50 rounded-xl p-4">
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl">🎯</span>
-                    <div>
-                      <h4 className="font-bold text-[#8c2238] dark:text-[#FFD700] mb-1">Proyecto en Producción Real</h4>
-                      <p className="text-sm text-[#1f2937]/80 dark:text-gray-300">
-                        Esta plataforma está actualmente en operación, procesando ventas reales y sirviendo a clientes en Colombia.
-                        Incluye integración completa con pasarela de pagos ADDI para financiación sin tarjeta.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Métricas de impacto solo para Pasarela Store */}
-              {selectedProject.name === 'Pasarela Store' && (
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="bg-gradient-to-br from-[#8c2238]/5 to-[#8c2238]/10 dark:from-[#8c2238]/20 dark:to-[#8c2238]/30 rounded-lg p-4 text-center border border-[#FFD700]/30">
-                    <div className="text-2xl font-bold text-[#8c2238] dark:text-[#FFD700]">100%</div>
-                    <div className="text-xs text-[#1f2937]/70 dark:text-gray-400 mt-1">Funcional</div>
-                  </div>
-                  <div className="bg-gradient-to-br from-[#8c2238]/5 to-[#8c2238]/10 dark:from-[#8c2238]/20 dark:to-[#8c2238]/30 rounded-lg p-4 text-center border border-[#FFD700]/30">
-                    <div className="text-2xl font-bold text-[#8c2238] dark:text-[#FFD700]">ADDI</div>
-                    <div className="text-xs text-[#1f2937]/70 dark:text-gray-400 mt-1">Pagos</div>
-                  </div>
-                  <div className="bg-gradient-to-br from-[#8c2238]/5 to-[#8c2238]/10 dark:from-[#8c2238]/20 dark:to-[#8c2238]/30 rounded-lg p-4 text-center border border-[#FFD700]/30">
-                    <div className="text-2xl font-bold text-[#8c2238] dark:text-[#FFD700]">24/7</div>
-                    <div className="text-xs text-[#1f2937]/70 dark:text-gray-400 mt-1">Disponible</div>
-                  </div>
-                </div>
-              )}
-
-              {/* Descripción completa */}
-              <div>
-                <h3 className={`text-xl font-semibold mb-2 ${selectedProject.name === 'Pasarela Store'
-                  ? 'text-[#8c2238] dark:text-[#FFD700]'
-                  : 'text-[#1f2937] dark:text-white'
-                  }`}>
-                  Descripción
-                </h3>
-                <p className="text-[#1f2937]/80 dark:text-gray-300 leading-relaxed">
-                  {selectedProject.fullDescription}
-                </p>
-              </div>
-
-              {/* Tecnologías */}
-              <div>
-                <h3 className={`text-xl font-semibold mb-3 ${selectedProject.name === 'Pasarela Store'
-                  ? 'text-[#8c2238] dark:text-[#FFD700]'
-                  : 'text-[#1f2937] dark:text-white'
-                  }`}>
-                  Tecnologías
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {selectedProject.technologies.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className={`px-3 py-1 rounded-full text-sm font-medium ${selectedProject.name === 'Pasarela Store'
-                        ? 'bg-[#8c2238]/10 dark:bg-[#FFD700]/10 text-[#8c2238] dark:text-[#FFD700] border border-[#FFD700]/30'
-                        : 'bg-[#2563eb]/10 dark:bg-[#60a5fa]/10 text-[#2563eb] dark:text-[#60a5fa]'
-                        }`}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Características */}
-              <div>
-                <h3 className={`text-xl font-semibold mb-3 ${selectedProject.name === 'Pasarela Store'
-                  ? 'text-[#8c2238] dark:text-[#FFD700]'
-                  : 'text-[#1f2937] dark:text-white'
-                  }`}>
-                  Características Principales
-                </h3>
-                <ul className="space-y-2">
-                  {selectedProject.features.map((feature, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start text-[#1f2937]/80 dark:text-gray-300"
-                    >
-                      <span className={`mr-2 font-bold ${selectedProject.name === 'Pasarela Store'
-                        ? 'text-[#8c2238] dark:text-[#FFD700]'
-                        : 'text-[#2563eb] dark:text-[#60a5fa]'
-                        }`}>✓</span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Botones de acción */}
-              <div className="flex flex-col gap-3 pt-4">
-                {/* Botón especial para Pasarela Store */}
-                {selectedProject.name === 'Pasarela Store' && (
-                  <div className="space-y-3">
-                    <a
-                      href="https://pasarela-store.vercel.app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-[#8c2238] via-[#a82d4a] to-[#8c2238] hover:from-[#671929] hover:via-[#8c2238] hover:to-[#671929] text-white rounded-xl transition-all duration-300 font-bold shadow-xl hover:shadow-2xl hover:scale-[1.02] border-2 border-[#FFD700]/30"
-                      style={{
-                        backgroundSize: '200% 100%',
-                        animation: 'shimmer 3s linear infinite'
-                      }}
-                    >
-                      <Globe className="w-6 h-6" />
-                      <span className="text-lg">🛍️ Visitar Tienda en Producción</span>
-                      <ExternalLink className="w-5 h-5" />
-                    </a>
-                    <a
-                      href={selectedProject.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 px-6 py-3 border-2 border-[#FFD700] text-[#8c2238] dark:text-[#FFD700] hover:bg-[#FFD700]/10 rounded-lg transition-all duration-300 font-semibold hover:scale-[1.02]"
-                    >
-                      <Github className="w-5 h-5" />
-                      Ver Código Fuente
-                    </a>
-                  </div>
-                )}
-
-                {/* Botones estándar (Ocultos para Pasarela Store) */}
-                {selectedProject.name !== 'Pasarela Store' && (
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <a
-                      href={selectedProject.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-lg transition font-medium"
-                    >
-                      <Globe className="w-5 h-5" />
-                      Ver Demo
-                    </a>
-                    <a
-                      href={selectedProject.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 px-6 py-3 border-2 border-[#2563eb] dark:border-[#60a5fa] text-[#2563eb] dark:text-[#60a5fa] hover:bg-[#2563eb]/10 dark:hover:bg-[#60a5fa]/10 rounded-lg transition font-medium"
-                    >
-                      <Github className="w-5 h-5" />
-                      Ver Código
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+      {selected && <ProjectModal project={selected} onClose={closeDetails} />}
+    </section>
   );
 }

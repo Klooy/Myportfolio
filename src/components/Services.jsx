@@ -2,6 +2,8 @@ import { Code2, Layout, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 import ScrollReveal from './ScrollReveal';
 import ParallaxBackground from './ParallaxBackground';
+import SectionHeading from './motion/SectionHeading';
+import Parallax from './motion/Parallax';
 
 export default function Services() {
 
@@ -42,16 +44,7 @@ export default function Services() {
         className="w-full px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-gray-200 transition-colors duration-500 font-montserrat relative"
       >
         {/* Encabezado */}
-        <ScrollReveal animation="slideDown" delay={0.1}>
-          <h4 className="text-center mb-2 text-lg font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-            Servicios que ofrezco
-          </h4>
-        </ScrollReveal>
-        <ScrollReveal animation="slideDown" delay={0.2}>
-          <h2 className="text-center text-5xl mb-16 font-bold">
-            Mis Servicios
-          </h2>
-        </ScrollReveal>
+        <SectionHeading eyebrow="Servicios que ofrezco" title="Mis Servicios" className="mb-16" />
 
         {/* Contenedor principal */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-12">
@@ -101,19 +94,25 @@ export default function Services() {
           </div>
 
           {/* Imagen lateral con parallax */}
-          <ScrollReveal animation="slideLeft" delay={0.5}>
-            <motion.div
-              className="relative hidden md:block"
-              whileHover={{ scale: 1.05, rotate: 2 }}
-              transition={{ duration: 0.3 }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-[#2563eb] to-[#60a5fa] rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition"></div>
-              <img
-                src="./assets/img-service.png"
-                alt="Servicios de desarrollo web"
-                className="relative max-w-md w-full rounded-2xl shadow-2xl select-none"
-              />
-            </motion.div>
+          <ScrollReveal animation="slideLeft" delay={0.5} className="hidden md:block">
+            <Parallax amount={36}>
+              <motion.div
+                className="relative"
+                whileHover={{ scale: 1.05, rotate: 2 }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-[#2563eb] to-[#60a5fa] rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition"></div>
+                <img
+                  src="./assets/img-service.webp"
+                  alt="Servicios de desarrollo web"
+                  width="720"
+                  height="726"
+                  loading="lazy"
+                  decoding="async"
+                  className="relative max-w-md w-full h-auto rounded-2xl shadow-2xl select-none"
+                />
+              </motion.div>
+            </Parallax>
           </ScrollReveal>
         </div>
       </section>
