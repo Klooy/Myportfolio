@@ -5,6 +5,7 @@ import { ArrowUpRight, Github, Lock, X, Globe } from 'lucide-react';
 import SectionHeading from './motion/SectionHeading';
 import Magnetic from './motion/Magnetic';
 import { EASE_OUT, VIEWPORT_ONCE } from './motion/constants';
+import { useMediaQuery } from './motion/useMediaQuery';
 
 // Proyectos destacados: filas grandes que alternan imagen y texto.
 const FEATURED = [
@@ -212,6 +213,10 @@ function FeaturedProject({ project, index, onDetails }) {
   const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['-5%', '5%']);
   const even = index % 2 === 0;
+  // Entra desde su lado solo en escritorio; en móvil sube (no se sale de la pantalla).
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const enterX = reduceMotion || !wide ? 0 : even ? -56 : 56;
+  const enterY = reduceMotion || wide ? 0 : 40;
 
   const group = {
     hidden: {},
@@ -226,8 +231,8 @@ function FeaturedProject({ project, index, onDetails }) {
     <article className={`group flex flex-col items-center gap-10 lg:gap-16 ${even ? 'lg:flex-row' : 'lg:flex-row-reverse'}`}>
       <motion.div
         ref={frameRef}
-        initial={{ opacity: 0, x: reduceMotion ? 0 : even ? -56 : 56 }}
-        whileInView={{ opacity: 1, x: 0 }}
+        initial={{ opacity: 0, x: enterX, y: enterY }}
+        whileInView={{ opacity: 1, x: 0, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: reduceMotion ? 0 : 1, ease: EASE_OUT }}
         className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/5 bg-[#0b1120] shadow-2xl shadow-[#2563eb]/10 dark:border-white/10 lg:w-7/12"
@@ -436,48 +441,56 @@ export default function Work() {
   const closeDetails = useCallback(() => setSelected(null), []);
 
   return (
-    <section id="work" className="w-full scroll-mt-20 px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%] xl:px-[10%]">
-      {/* Encabezado dividido: título a la izquierda, contexto a la derecha */}
-      <div className="mb-20 flex flex-col items-start justify-between gap-8 lg:mb-28 lg:flex-row lg:items-end">
+    <section id="work" className="w-full scroll-mt-20 overflow-x-clip px-[6%] py-20 font-montserrat text-[#1f2937] dark:text-white md:px-[8%]">
+      {/* Mismo ancho máximo que las demás secciones: en pantallas grandes no se dispersa */}
+      <div className="mx-auto max-w-6xl">
+      {/* Encabezado: título y contexto en un solo bloque, cerrado por una línea */}
+      <div className="mb-16 grid gap-8 border-b border-[#1f2937]/10 pb-12 dark:border-white/10 lg:mb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-end lg:gap-12">
         <SectionHeading
           align="left"
           eyebrow="Mi portafolio"
           title={['Proyectos', 'destacados']}
-          titleClassName="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight"
+          titleClassName="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight"
         />
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_ONCE}
           transition={{ duration: 0.8, delay: 0.2, ease: EASE_OUT }}
-          className="max-w-md lg:pb-3"
+          className="max-w-xl lg:pb-2"
         >
           <p className="mb-6 leading-relaxed text-[#1f2937]/75 dark:text-gray-300">
             Productos reales: e-commerce con IA, un punto de venta SaaS, un asistente de escritorio y tiendas en producción. Cada uno resuelve un problema concreto de principio a fin.
           </p>
-          <Magnetic strength={0.25}>
-            <a href="https://github.com/Klooy" target="_blank" rel="noopener noreferrer" className={OUTLINE_BTN}>
-              <Github className="h-4 w-4" />
-              Más en GitHub
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-          </Magnetic>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Magnetic strength={0.25}>
+              <a href="https://github.com/Klooy" target="_blank" rel="noopener noreferrer" className={OUTLINE_BTN}>
+                <Github className="h-4 w-4" />
+                Más en GitHub
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </Magnetic>
+            <span className="text-sm text-[#1f2937]/65 dark:text-gray-400">
+              {FEATURED.length + MORE.length} proyectos · {FEATURED.length} destacados
+            </span>
+          </div>
         </motion.div>
       </div>
 
-      <div className="flex flex-col gap-24 lg:gap-36">
+      <div className="flex flex-col gap-20 lg:gap-28">
         {FEATURED.map((project, index) => (
           <FeaturedProject key={project.slug} project={project} index={index} onDetails={setSelected} />
         ))}
       </div>
 
-      <div className="mt-28 lg:mt-36">
+      <div className="mt-24 lg:mt-32">
         <h3 className="mb-10 text-center text-2xl font-bold tracking-tight sm:text-3xl">Otros proyectos</h3>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {MORE.map((project, index) => (
             <MoreProject key={project.slug} project={project} index={index} onDetails={setSelected} />
           ))}
         </div>
+      </div>
       </div>
 
       {selected && <ProjectModal project={selected} onClose={closeDetails} />}

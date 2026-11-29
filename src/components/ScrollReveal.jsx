@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types -- el proyecto no usa PropTypes */
 import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import { useMediaQuery } from './motion/useMediaQuery';
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const DISTANCE = 40;
@@ -30,13 +31,16 @@ export default function ScrollReveal({
     className = '',
 }) {
     const reduceMotion = useReducedMotion();
+    const wide = useMediaQuery('(min-width: 768px)');
     const [ref, inView] = useInView({
         triggerOnce: true,
         threshold: 0.1,
         rootMargin: '0px 0px -10% 0px',
     });
 
-    const selected = animations[animation] || animations.slideUp;
+    // En móvil, entrar desde un lado sacaría el elemento de la pantalla.
+    const sideways = animation === 'slideLeft' || animation === 'slideRight';
+    const selected = (sideways && !wide ? animations.slideUp : animations[animation]) || animations.slideUp;
     const initial = reduceMotion ? { opacity: 0 } : selected.initial;
 
     return (

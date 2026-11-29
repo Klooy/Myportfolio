@@ -60,12 +60,12 @@ export default function About() {
     <ParallaxBackground>
       <div
         id="about"
-        className="w-full px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative"
+        className="w-full overflow-x-clip px-[6%] md:px-[8%] xl:px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative"
       >
 
         <SectionHeading eyebrow="Introducción" title="Sobre mí" className="mb-16 text-[#1f2937] dark:text-white" />
 
-        <div className="flex w-full flex-col lg:flex-row items-center gap-20 my-16">
+        <div className="mx-auto flex w-full max-w-6xl flex-col lg:flex-row items-center gap-16 lg:gap-20 my-12 lg:my-16">
           {/* Imagen de perfil mejorada */}
           <ScrollReveal animation="slideRight" delay={0.3}>
             <Parallax amount={30} className="max-w-max mx-auto">
@@ -78,7 +78,7 @@ export default function About() {
                 height="960"
                 loading="lazy"
                 decoding="async"
-                className="relative w-64 sm:w-80 h-auto rounded-3xl max-w-none border-4 border-white dark:border-[#1f2937] shadow-2xl"
+                className="relative w-56 sm:w-72 md:w-80 h-auto rounded-3xl max-w-none border-4 border-white dark:border-[#1f2937] shadow-2xl"
               />
 
               <div className="bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] w-1/2 aspect-square absolute right-0 bottom-0 rounded-full translate-x-1/4 translate-y-1/3 shadow-2xl border-4 border-white">

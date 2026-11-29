@@ -14,7 +14,20 @@
 
 body {
     background: linear-gradient(to right, #f9f9f9, #e3f2fa, #f9f9f9);
-    overflow-x: hidden; /* Prevent horizontal scroll from fixed elements */
+}
+
+/* Nada puede ensanchar la página: en móvil eso deja arrastrarla hacia los
+   lados. "clip" recorta sin convertir html/body en contenedores de scroll
+   (con "hidden" en ambos, el scroll pasaría al body y rompería Lenis). */
+html,
+body {
+    overflow-x: clip;
+}
+
+@supports not (overflow: clip) {
+    body {
+        overflow-x: hidden;
+    }
 }
 
 

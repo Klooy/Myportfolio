@@ -137,7 +137,7 @@ export default function Services() {
     <ParallaxBackground>
       <section
         id="services"
-        className="w-full scroll-mt-20 px-[6%] py-20 font-montserrat text-[#1f2937] transition-colors duration-500 dark:text-gray-200 md:px-[8%] xl:px-[12%]"
+        className="w-full scroll-mt-20 overflow-x-clip px-[6%] py-20 font-montserrat text-[#1f2937] transition-colors duration-500 dark:text-gray-200 md:px-[8%] xl:px-[12%]"
       >
         <SectionHeading eyebrow="Servicios que ofrezco" title="¿En qué puedo ayudarte?" className="mb-14 max-w-3xl" />
         <ul className="mx-auto max-w-6xl border-b border-[#1f2937]/15 dark:border-white/15">
