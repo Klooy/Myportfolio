@@ -98,11 +98,13 @@ Enlaces a redes sociales y contacto.
 **Retrato** (`src/components/hero/`): la foto recortada se reduce a una cuadrícula y cada celda se dibuja como un punto WebGL (`gl.POINTS`):
 - El tamaño de cada tesela depende del brillo (efecto *halftone*). En tema oscuro las teselas emiten luz; en tema claro son tinta.
 - El color de cada tesela sale de un trocito de las capturas de los proyectos (`hero-atlas.webp`).
-- Al cargar, las teselas vuelan desde el aire hasta formar la cara. El puntero las aparta, un clic o toque lanza una onda y al hacer scroll se dispersan.
+- Al cargar, las teselas vuelan desde el aire hasta formar la cara. El puntero las aparta y al hacer scroll se dispersan.
+- **Easter egg:** al hacer clic (o tocar) sobre el retrato, las teselas viajan en una onda desde ese punto y forman a Mishi, el gato; otro clic devuelve el retrato. También funciona con teclado (Tab + Enter).
 - Sin WebGL2 se muestra la foto recortada. Con movimiento reducido, el retrato aparece ya formado y quieto.
 
 **Cambiar la foto o el atlas**
 - `public/assets/hero-portrait.webp`: foto con **fondo transparente** (cualquier herramienta de quitar fondos sirve), exportada a WebP con alfa, ~760 px de ancho. El busto debe tocar el borde inferior.
+- `public/assets/hero-cat.webp`: la figura del easter egg, también con fondo transparente.
 - `public/assets/hero-atlas.webp`: collage de 1024×1024 con 4 recortes de capturas de proyectos en cuadrícula 2×2. Conviene usar zonas con color y detalle de interfaz.
 
 ## 🎨 Tema Claro/Oscuro

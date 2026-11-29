@@ -6,6 +6,7 @@ import TilePortrait from './hero/TilePortrait';
 
 const PORTRAIT_LABEL =
     'Retrato de Michael Felipe Corrales Flórez formado por teselas con fragmentos de capturas de sus proyectos';
+const CAT_LABEL = 'Mishi, un gato negro con gafas y una copa de vino, formado por las mismas teselas';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -117,10 +118,12 @@ export default function Header({ ready = true }) {
                     <div className="relative order-1 mt-20 h-[52svh] min-h-[320px] [-webkit-mask-image:linear-gradient(to_bottom,black_80%,transparent)] [mask-image:linear-gradient(to_bottom,black_80%,transparent)] sm:h-[60svh] lg:order-2 lg:mt-0 lg:h-auto lg:min-h-0 lg:pt-20 lg:[-webkit-mask-image:linear-gradient(to_bottom,black_88%,transparent)] lg:[mask-image:linear-gradient(to_bottom,black_88%,transparent)]">
                         <TilePortrait
                             src="./assets/hero-portrait.webp"
+                            catSrc="./assets/hero-cat.webp"
                             atlas="./assets/hero-atlas.webp"
                             play={ready}
                             scatterRef={sectionRef}
                             label={PORTRAIT_LABEL}
+                            catLabel={CAT_LABEL}
                             className="h-full w-full"
                         />
                     </div>
