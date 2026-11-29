@@ -53,7 +53,7 @@ export default function Header({ ready = true }) {
                                 variants={titleLine}
                                 className="animate-gradient block text-balance bg-gradient-to-r from-[#2563eb] via-[#1f2937] to-[#2563eb] bg-[length:200%_auto] bg-clip-text text-transparent dark:from-[#60a5fa] dark:via-white dark:to-[#60a5fa]"
                             >
-                                Ingeniero de Sistemas & Desarrollador Full Stack
+                                Ingeniero Full{'\u00A0'}Stack &amp; Forward{'\u00A0'}Deployed{'\u00A0'}Engineer
                             </motion.span>
                         </h1>
 
@@ -61,7 +61,7 @@ export default function Header({ ready = true }) {
                             variants={item}
                             className="mx-auto max-w-2xl text-lg leading-relaxed text-[#1f2937]/80 dark:text-gray-300 lg:mx-0"
                         >
-                            Especializado en soluciones web escalables con HTML, CSS, JavaScript, React, React Native, Vite, Tailwind, Node.js, NestJS, Next.js, Python, PostgreSQL y SQL Server. Creo aplicaciones modernas que transforman ideas en resultados.
+                            Llevo software a producción de punta a punta, junto al negocio: un e-commerce con pagos a crédito en línea, un punto de venta SaaS multi-negocio y asistentes con IA. Trabajo con React, TypeScript, Node.js, PostgreSQL, Supabase y Python.
                         </motion.p>
 
                         <motion.div variants={item} className="mt-2 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">

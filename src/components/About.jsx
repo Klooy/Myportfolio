@@ -1,4 +1,4 @@
-import { Code2, GraduationCap, FolderCode, Atom } from "lucide-react";
+import { Code2, GraduationCap, FolderCode, Rocket } from "lucide-react";
 import ScrollReveal from './ScrollReveal';
 import ParallaxBackground from './ParallaxBackground';
 import SectionHeading from './motion/SectionHeading';
@@ -6,6 +6,7 @@ import ScrollWords from './motion/ScrollWords';
 import Parallax from './motion/Parallax';
 import Magnetic from './motion/Magnetic';
 import TechMarquee from './TechMarquee';
+import RoleBadge from './RoleBadge';
 
 const HIGHLIGHT = 'font-semibold text-[#1f2937] dark:text-white';
 const BRAND = 'font-bold text-[#2563eb] dark:text-[#60a5fa]';
@@ -15,20 +16,31 @@ const INTRO = [
   { text: 'Soy' },
   { text: 'Michael Felipe Corrales Flórez,', className: BRAND },
   { text: 'Ingeniero de Sistemas', className: HIGHLIGHT },
-  { text: 'con experiencia en desarrollo de aplicaciones web utilizando tecnologías Microsoft como' },
-  { text: 'C#, ASP.NET MVC, .NET Core y SQL Server.', className: HIGHLIGHT },
-  { text: 'Tengo habilidades en diseño de soluciones eficientes, integración de' },
-  { text: 'APIs RESTful,', className: HIGHLIGHT },
-  { text: 'análisis de datos, ciberseguridad y desarrollo con' },
-  { text: 'React, Node.js y Python.', className: HIGHLIGHT },
+  { text: 'enfocado en' },
+  { text: 'Forward Deployed Engineering:', className: BRAND },
+  { text: 'entiendo el problema junto al negocio, construyo la solución completa y la llevo a producción. En 2026 puse en línea' },
+  { text: 'URBMAN,', className: HIGHLIGHT },
+  { text: 'un e-commerce con pagos a crédito en línea; construí' },
+  { text: 'Merkapital,', className: HIGHLIGHT },
+  { text: 'un punto de venta SaaS multi-negocio, y' },
+  { text: 'NEO,', className: HIGHLIGHT },
+  { text: 'un asistente de escritorio que conversa por voz con IA. Trabajo con' },
+  { text: 'React, TypeScript, Node.js, PostgreSQL, Supabase y Python,', className: HIGHLIGHT },
+  { text: 'además de' },
+  { text: 'C#, ASP.NET y SQL Server.', className: HIGHLIGHT },
 ];
 
 export default function About() {
   const data = [
     {
+      name: "Enfoque",
+      icon: <Rocket className="w-7 h-7 text-[#2563eb]" />,
+      description: "Forward Deployed Engineering: del problema del cliente a una solución en producción.",
+    },
+    {
       name: "Lenguajes",
       icon: <Code2 className="w-7 h-7 text-[#2563eb]" />,
-      description: "C#, ASP.NET, JavaScript, Python, Java, PHP",
+      description: "TypeScript, JavaScript, Python, C#, SQL, Java y PHP.",
     },
     {
       name: "Educación",
@@ -40,7 +52,7 @@ export default function About() {
       name: "Proyectos",
       icon: <FolderCode className="w-7 h-7 text-[#2563eb]" />,
       description:
-        "Sistema de Gestión Cafetera, Portafolio Desktop, Noticiero Digital y más proyectos web.",
+        "URBMAN, Merkapital (KashApp), NEO, Pasarela Store, CaféGest y más.",
     },
   ];
 
@@ -69,13 +81,8 @@ export default function About() {
                 className="relative w-64 sm:w-80 h-auto rounded-3xl max-w-none border-4 border-white dark:border-[#1f2937] shadow-2xl"
               />
 
-              <div className="bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] w-1/2 aspect-square absolute right-0 bottom-0 rounded-full translate-x-1/4 translate-y-1/3 shadow-2xl flex items-center justify-center border-4 border-white">
-                <img
-                  src="./assets/circular-text.png"
-                  alt=""
-                  className="w-full animate-spin_slow invert"
-                />
-                <Atom className="w-8 h-8 absolute text-white" />
+              <div className="bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] w-1/2 aspect-square absolute right-0 bottom-0 rounded-full translate-x-1/4 translate-y-1/3 shadow-2xl border-4 border-white">
+                <RoleBadge className="h-full w-full" />
               </div>
             </div>
             </Parallax>
@@ -111,7 +118,7 @@ export default function About() {
             </ScrollReveal>
 
             {/* Secciones de información mejoradas */}
-            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mb-10">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mb-10">
               {data.map((item, index) => (
                 <ScrollReveal key={item.name} animation="slideUp" delay={0.6 + index * 0.1}>
                   <li
