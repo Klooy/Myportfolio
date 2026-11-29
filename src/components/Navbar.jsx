@@ -1,4 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import Magnetic from './motion/Magnetic';
+
+const LINKS = [
+  { id: 'top', label: 'Inicio', mobile: 'Inicio' },
+  { id: 'about', label: 'Sobre mí', mobile: 'Sobre mí' },
+  { id: 'services', label: 'Servicios', mobile: 'Servicios' },
+  { id: 'work', label: 'Proyectos', mobile: 'Mis proyectos' },
+  { id: 'certifications', label: 'Certificaciones', mobile: 'Certificaciones' },
+  { id: 'contact', label: 'Contacto', mobile: 'Contáctame' },
+];
+
+// Sección activa: la última cuyo borde superior ya pasó el 40 % de la pantalla.
+function currentSection() {
+  const line = window.innerHeight * 0.4;
+  let active = 'top';
+  for (const { id } of LINKS) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= line) active = id;
+  }
+  // Al llegar al final de la página, la última sección queda activa.
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+    active = LINKS[LINKS.length - 1].id;
+  }
+  return active;
+}
 
 export default function Navbar() {
   const sideMenuRef = useRef();
@@ -6,6 +32,7 @@ export default function Navbar() {
   const navLinkRef = useRef();
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [active, setActive] = useState('top');
 
   const openMenu = () => {
     sideMenuRef.current.style.transform = 'translateX(-16rem)';
@@ -72,6 +99,29 @@ export default function Navbar() {
     mediaQuery.addEventListener('change', handleSystemThemeChange);
 
     return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
+  }, []);
+
+  // Resalta en el menú la sección que se está viendo.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setActive(currentSection());
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    // Las secciones se cargan de forma diferida: se recalcula cuando aparecen.
+    const late = setTimeout(update, 1500);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(late);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -150,12 +200,24 @@ export default function Navbar() {
 
         {/* Menú principal */}
         <ul ref={navLinkRef} className="hidden md:flex items-center gap-4 lg:gap-8 rounded-full px-6 lg:px-12 py-2 lg:py-3 bg-black shadow-sm bg-opacity-70 dark:border dark:border-white/30 dark:bg-transparent text-sm lg:text-base text-white">
-          <li><a className='hover:text-gray-300 dark:hover:text-gray-300 transition' href="#top">Inicio</a></li>
-          <li><a className='hover:text-gray-300 dark:hover:text-gray-300 transition' href="#about">Sobre mí</a></li>
-          <li><a className='hover:text-gray-300 dark:hover:text-gray-300 transition' href="#services">Servicios</a></li>
-          <li><a className='hover:text-gray-300 dark:hover:text-gray-300 transition' href="#work">Proyectos</a></li>
-          <li><a className='hover:text-gray-300 dark:hover:text-gray-300 transition' href="#certifications">Certificaciones</a></li>
-          <li><a className='hover:text-gray-300 dark:hover:text-gray-300 transition' href="#contact">Contacto</a></li>
+          {LINKS.map(({ id, label }) => (
+            <li key={id} className="relative">
+              {active === id && (
+                <motion.span
+                  layoutId="nav-active"
+                  className="absolute -inset-x-3 -inset-y-1.5 -z-0 rounded-full bg-white/15"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                />
+              )}
+              <a
+                href={`#${id}`}
+                aria-current={active === id ? 'true' : undefined}
+                className={`relative transition ${active === id ? 'text-white' : 'text-white/75 hover:text-white'}`}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
         </ul>
 
         {/* Botones y menú móvil */}
@@ -171,6 +233,7 @@ export default function Navbar() {
           </button>
 
           {/* Botón de contacto */}
+          <Magnetic strength={0.3} className="hidden lg:inline-flex">
           <a
             href="#contact"
             className={`hidden lg:flex items-center gap-2 px-6 lg:px-8 py-2 text-sm border rounded-full transition ${isScrolled || isDark
@@ -190,6 +253,7 @@ export default function Navbar() {
               className={`w-3 ${isScrolled || isDark ? 'block' : 'hidden'}`}
             />
           </a>
+          </Magnetic>
 
           {/* Botón menú móvil */}
           <button className="block md:hidden p-2 rounded-lg hover:bg-white/10 dark:hover:bg-white/10 transition" onClick={openMenu}>
@@ -204,12 +268,18 @@ export default function Navbar() {
             <img src="./assets/close-black.png" alt="" className="w-5 dark:hidden" />
             <img src="./assets/close-white.png" alt="" className="w-5 hidden dark:block" />
           </div>
-          <li><a href="#top" onClick={closeMenu} className="hover:text-gray-600 dark:hover:text-gray-300 transition">Inicio</a></li>
-          <li><a href="#about" onClick={closeMenu} className="hover:text-gray-600 dark:hover:text-gray-300 transition">Sobre mí</a></li>
-          <li><a href="#services" onClick={closeMenu} className="hover:text-gray-600 dark:hover:text-gray-300 transition">Servicios</a></li>
-          <li><a href="#work" onClick={closeMenu} className="hover:text-gray-600 dark:hover:text-gray-300 transition">Mis proyectos</a></li>
-          <li><a href="#certifications" onClick={closeMenu} className="hover:text-gray-600 dark:hover:text-gray-300 transition">Certificaciones</a></li>
-          <li><a href="#contact" onClick={closeMenu} className="hover:text-gray-600 dark:hover:text-gray-300 transition">Contáctame</a></li>
+          {LINKS.map(({ id, mobile }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                onClick={closeMenu}
+                aria-current={active === id ? 'true' : undefined}
+                className={`transition hover:text-gray-600 dark:hover:text-gray-300 ${active === id ? 'font-semibold text-[#2563eb] dark:text-[#60a5fa]' : ''}`}
+              >
+                {mobile}
+              </a>
+            </li>
+          ))}
         </ul>
 
       </nav>

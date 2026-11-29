@@ -1,5 +1,6 @@
+/* eslint-disable react/prop-types -- el proyecto no usa PropTypes */
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Award, Users, Briefcase, TrendingUp } from 'lucide-react';
 
@@ -62,29 +63,32 @@ export default function Stats() {
     );
 }
 
+const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
 function StatCard({ stat, index, inView }) {
     const [count, setCount] = useState(0);
+    const reduceMotion = useReducedMotion();
 
+    // Cuenta hacia arriba con una curva que frena al final (y escalonada por tarjeta).
     useEffect(() => {
-        if (inView) {
-            let start = 0;
-            const end = stat.value;
-            const duration = 2000; // 2 segundos
-            const increment = end / (duration / 16); // 60fps
-
-            const timer = setInterval(() => {
-                start += increment;
-                if (start >= end) {
-                    setCount(end);
-                    clearInterval(timer);
-                } else {
-                    setCount(Math.floor(start));
-                }
-            }, 16);
-
-            return () => clearInterval(timer);
+        if (!inView) return undefined;
+        if (reduceMotion) {
+            setCount(stat.value);
+            return undefined;
         }
-    }, [inView, stat.value]);
+        const duration = 1800;
+        const delay = index * 120;
+        let raf = 0;
+        let start = 0;
+        const tick = (now) => {
+            if (!start) start = now + delay;
+            const t = Math.max(0, (now - start) / duration);
+            setCount(Math.round(stat.value * easeOutExpo(t)));
+            if (t < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [inView, stat.value, index, reduceMotion]);
 
     return (
         <motion.div
@@ -103,7 +107,7 @@ function StatCard({ stat, index, inView }) {
 
                 {/* Número animado */}
                 <div className="mb-2">
-                    <span className={`text-4xl md:text-5xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
+                    <span className={`text-4xl md:text-5xl font-bold tabular-nums bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
                         {count}{stat.suffix}
                     </span>
                 </div>

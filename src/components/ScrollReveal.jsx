@@ -1,69 +1,50 @@
-import { motion } from 'framer-motion';
+/* eslint-disable react/prop-types -- el proyecto no usa PropTypes */
+import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 
+const EASE_OUT = [0.22, 1, 0.36, 1];
+const DISTANCE = 40;
+
+const animations = {
+    fade: { initial: { opacity: 0 }, animate: { opacity: 1 } },
+    slideUp: { initial: { opacity: 0, y: DISTANCE }, animate: { opacity: 1, y: 0 } },
+    slideDown: { initial: { opacity: 0, y: -DISTANCE }, animate: { opacity: 1, y: 0 } },
+    slideLeft: { initial: { opacity: 0, x: DISTANCE }, animate: { opacity: 1, x: 0 } },
+    slideRight: { initial: { opacity: 0, x: -DISTANCE }, animate: { opacity: 1, x: 0 } },
+    scale: { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 } },
+    rotate: { initial: { opacity: 0, rotate: -6, scale: 0.96 }, animate: { opacity: 1, rotate: 0, scale: 1 } },
+};
+
 /**
- * Componente wrapper para animaciones de entrada al hacer scroll
- * @param {Object} props
- * @param {React.ReactNode} props.children - Contenido a animar
- * @param {'fade'|'slideUp'|'slideDown'|'slideLeft'|'slideRight'|'scale'|'rotate'} props.animation - Tipo de animación
- * @param {number} props.delay - Delay en segundos
- * @param {number} props.duration - Duración en segundos
+ * Componente wrapper para animaciones de entrada al hacer scroll.
+ * Se dispara una sola vez, un poco antes de que el elemento llegue a la
+ * pantalla, con una curva de salida suave. Los retrasos se acortan a la mitad
+ * para que las secuencias largas no hagan esperar. Respeta prefers-reduced-motion.
+ * @param {'fade'|'slideUp'|'slideDown'|'slideLeft'|'slideRight'|'scale'|'rotate'} props.animation
  */
 export default function ScrollReveal({
     children,
     animation = 'slideUp',
     delay = 0,
-    duration = 0.6,
-    className = ''
+    duration = 0.8,
+    className = '',
 }) {
+    const reduceMotion = useReducedMotion();
     const [ref, inView] = useInView({
         triggerOnce: true,
         threshold: 0.1,
+        rootMargin: '0px 0px -10% 0px',
     });
 
-    const animations = {
-        fade: {
-            initial: { opacity: 0 },
-            animate: { opacity: 1 }
-        },
-        slideUp: {
-            initial: { opacity: 0, y: 60 },
-            animate: { opacity: 1, y: 0 }
-        },
-        slideDown: {
-            initial: { opacity: 0, y: -60 },
-            animate: { opacity: 1, y: 0 }
-        },
-        slideLeft: {
-            initial: { opacity: 0, x: 60 },
-            animate: { opacity: 1, x: 0 }
-        },
-        slideRight: {
-            initial: { opacity: 0, x: -60 },
-            animate: { opacity: 1, x: 0 }
-        },
-        scale: {
-            initial: { opacity: 0, scale: 0.8 },
-            animate: { opacity: 1, scale: 1 }
-        },
-        rotate: {
-            initial: { opacity: 0, rotate: -10, scale: 0.9 },
-            animate: { opacity: 1, rotate: 0, scale: 1 }
-        }
-    };
-
-    const selectedAnimation = animations[animation] || animations.slideUp;
+    const selected = animations[animation] || animations.slideUp;
+    const initial = reduceMotion ? { opacity: 0 } : selected.initial;
 
     return (
         <motion.div
             ref={ref}
-            initial={selectedAnimation.initial}
-            animate={inView ? selectedAnimation.animate : selectedAnimation.initial}
-            transition={{
-                duration,
-                delay,
-                ease: [0.25, 0.1, 0.25, 1] // Easing suave
-            }}
+            initial={initial}
+            animate={inView ? selected.animate : initial}
+            transition={{ duration: reduceMotion ? 0.3 : duration, delay: reduceMotion ? 0 : delay * 0.5, ease: EASE_OUT }}
             className={className}
         >
             {children}
@@ -75,27 +56,16 @@ export default function ScrollReveal({
  * Componente para animar listas con efecto stagger (escalonado)
  */
 export function ScrollRevealList({ children, staggerDelay = 0.1, animation = 'slideUp' }) {
-    const [ref, inView] = useInView({
-        triggerOnce: true,
-        threshold: 0.1,
-    });
-
     return (
-        <div ref={ref}>
+        <div>
             {Array.isArray(children) ? (
                 children.map((child, index) => (
-                    <ScrollReveal
-                        key={index}
-                        animation={animation}
-                        delay={index * staggerDelay}
-                    >
+                    <ScrollReveal key={index} animation={animation} delay={index * staggerDelay}>
                         {child}
                     </ScrollReveal>
                 ))
             ) : (
-                <ScrollReveal animation={animation}>
-                    {children}
-                </ScrollReveal>
+                <ScrollReveal animation={animation}>{children}</ScrollReveal>
             )}
         </div>
     );

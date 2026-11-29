@@ -1,18 +1,27 @@
-import {
-  Code2,
-  GraduationCap,
-  FolderCode,
-  Atom,
-  FileCode2,
-  GitBranch,
-  Server,
-  Database,
-  Github,
-  Globe,
-  Palette,
-} from "lucide-react";
+import { Code2, GraduationCap, FolderCode, Atom } from "lucide-react";
 import ScrollReveal from './ScrollReveal';
 import ParallaxBackground from './ParallaxBackground';
+import SectionHeading from './motion/SectionHeading';
+import ScrollWords from './motion/ScrollWords';
+import Parallax from './motion/Parallax';
+import Magnetic from './motion/Magnetic';
+import TechMarquee from './TechMarquee';
+
+const HIGHLIGHT = 'font-semibold text-[#1f2937] dark:text-white';
+const BRAND = 'font-bold text-[#2563eb] dark:text-[#60a5fa]';
+
+// Texto de presentación: se ilumina palabra a palabra al hacer scroll.
+const INTRO = [
+  { text: 'Soy' },
+  { text: 'Michael Felipe Corrales Flórez,', className: BRAND },
+  { text: 'Ingeniero de Sistemas', className: HIGHLIGHT },
+  { text: 'con experiencia en desarrollo de aplicaciones web utilizando tecnologías Microsoft como' },
+  { text: 'C#, ASP.NET MVC, .NET Core y SQL Server.', className: HIGHLIGHT },
+  { text: 'Tengo habilidades en diseño de soluciones eficientes, integración de' },
+  { text: 'APIs RESTful,', className: HIGHLIGHT },
+  { text: 'análisis de datos, ciberseguridad y desarrollo con' },
+  { text: 'React, Node.js y Python.', className: HIGHLIGHT },
+];
 
 export default function About() {
   const data = [
@@ -35,21 +44,6 @@ export default function About() {
     },
   ];
 
-  const tools = [
-    { name: "HTML", icon: <FileCode2 className="w-6 h-6 text-[#e34c26]" /> },
-    { name: "CSS", icon: <Palette className="w-6 h-6 text-[#1572B6]" /> },
-    { name: "JavaScript", icon: <Code2 className="w-6 h-6 text-[#f7df1e]" /> },
-    { name: "C#", icon: <Code2 className="w-6 h-6 text-[#953DAC]" /> },
-    { name: "ASP.NET", icon: <Globe className="w-6 h-6 text-[#512BD4]" /> },
-    { name: "React", icon: <Atom className="w-6 h-6 text-[#61dafb]" /> },
-    { name: "Vue", icon: <Atom className="w-6 h-6 text-[#42b883]" /> },
-    { name: "Node.js", icon: <Server className="w-6 h-6 text-[#83cd29]" /> },
-    { name: "SQL Server", icon: <Database className="w-6 h-6 text-[#CC2927]" /> },
-    { name: "Supabase", icon: <Database className="w-6 h-6 text-[#3ECF8E]" /> },
-    { name: "Git", icon: <GitBranch className="w-6 h-6 text-[#f1502f]" /> },
-    { name: "GitHub", icon: <Github className="w-6 h-6 text-[#333] dark:text-white" /> },
-  ];
-
   return (
     <ParallaxBackground>
       <div
@@ -57,26 +51,22 @@ export default function About() {
         className="w-full px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative"
       >
 
-        <ScrollReveal animation="slideDown" delay={0.1}>
-          <h4 className="text-center mb-2 text-lg font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-            Introducción
-          </h4>
-        </ScrollReveal>
-        <ScrollReveal animation="slideDown" delay={0.2}>
-          <h2 className="text-center text-5xl font-bold text-[#1f2937] dark:text-white mb-16">
-            Sobre mí
-          </h2>
-        </ScrollReveal>
+        <SectionHeading eyebrow="Introducción" title="Sobre mí" className="mb-16 text-[#1f2937] dark:text-white" />
 
         <div className="flex w-full flex-col lg:flex-row items-center gap-20 my-16">
           {/* Imagen de perfil mejorada */}
           <ScrollReveal animation="slideRight" delay={0.3}>
+            <Parallax amount={30} className="max-w-max mx-auto">
             <div className="max-w-max mx-auto relative">
               <div className="absolute inset-0 bg-gradient-to-r from-[#2563eb] to-[#60a5fa] rounded-3xl blur-2xl opacity-40"></div>
               <img
-                src="./assets/user-image.png"
+                src="./assets/user-image.webp"
                 alt="Michael Felipe Corrales Flórez"
-                className="relative w-64 sm:w-80 rounded-3xl max-w-none border-4 border-white dark:border-[#1f2937] shadow-2xl"
+                width="640"
+                height="960"
+                loading="lazy"
+                decoding="async"
+                className="relative w-64 sm:w-80 h-auto rounded-3xl max-w-none border-4 border-white dark:border-[#1f2937] shadow-2xl"
               />
 
               <div className="bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] w-1/2 aspect-square absolute right-0 bottom-0 rounded-full translate-x-1/4 translate-y-1/3 shadow-2xl flex items-center justify-center border-4 border-white">
@@ -88,23 +78,19 @@ export default function About() {
                 <Atom className="w-8 h-8 absolute text-white" />
               </div>
             </div>
+            </Parallax>
           </ScrollReveal>
 
           {/* Descripción mejorada */}
           <div className="flex-1">
-            <ScrollReveal animation="slideLeft" delay={0.4}>
-              <p className="mb-10 max-w-2xl text-lg text-[#1f2937]/80 dark:text-gray-300 leading-relaxed">
-                Soy{" "}
-                <span className="text-[#2563eb] dark:text-[#60a5fa] font-bold text-xl">Michael Felipe Corrales Flórez</span>,
-                <span className="font-semibold"> Ingeniero de Sistemas</span> con experiencia en desarrollo de aplicaciones web
-                utilizando tecnologías Microsoft como C#, ASP.NET MVC, .NET Core y SQL Server.
-                Tengo habilidades en diseño de soluciones eficientes, integración de APIs RESTful, análisis de datos,
-                ciberseguridad y desarrollo con React, Node.js y Python.
-              </p>
-            </ScrollReveal>
+            <ScrollWords
+              segments={INTRO}
+              className="mb-10 max-w-2xl text-lg sm:text-xl text-[#1f2937] dark:text-gray-100 leading-relaxed"
+            />
 
             {/* Botón descargar CV */}
             <ScrollReveal animation="scale" delay={0.5}>
+              <Magnetic strength={0.25}>
               <a
                 href="./assets/CV_MFCF.pdf"
                 download="CV_Michael_Felipe_Corrales.pdf"
@@ -121,6 +107,7 @@ export default function About() {
                 {/* Brillo de fondo */}
                 <span className="absolute inset-0 rounded-xl bg-[#2563eb] blur-xl opacity-50 group-hover:opacity-75 transition-opacity"></span>
               </a>
+              </Magnetic>
             </ScrollReveal>
 
             {/* Secciones de información mejoradas */}
@@ -144,31 +131,17 @@ export default function About() {
               ))}
             </ul>
 
-            {/* Herramientas mejoradas */}
-            <ScrollReveal animation="slideUp" delay={0.9}>
-              <div>
-                <h4 className="mb-4 text-[#2563eb] dark:text-[#60a5fa] font-bold text-lg">
-                  Herramientas que utilizo
-                </h4>
-                <ul className="flex flex-wrap items-center gap-3 sm:gap-4">
-                  {tools.map((tool) => (
-                    <li
-                      key={tool.name}
-                      className="group relative flex items-center justify-center w-14 sm:w-16 aspect-square bg-gradient-to-br from-[#2563eb]/10 to-[#60a5fa]/10 dark:from-[#2563eb]/20 dark:to-[#60a5fa]/20 border-2 border-[#2563eb]/20 dark:border-[#60a5fa]/30 rounded-xl cursor-pointer hover:-translate-y-2 hover:shadow-xl hover:border-[#2563eb]/50 dark:hover:border-[#60a5fa]/50 duration-300 transform group-hover:scale-110"
-                    >
-                      <div className="text-xl group-hover:scale-125 transition">
-                        {tool.icon}
-                      </div>
-                      {/* Tooltip */}
-                      <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#1f2937] dark:bg-white text-white dark:text-[#1f2937] px-3 py-1 rounded-lg text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap">
-                        {tool.name}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </ScrollReveal>
           </div>
+        </div>
+
+        {/* Cinta de tecnologías a todo el ancho de la pantalla */}
+        <div className="relative left-1/2 mt-8 w-screen -translate-x-1/2">
+          <ScrollReveal animation="fade">
+            <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.3em] text-[#2563eb] dark:text-[#60a5fa] sm:text-sm">
+              Tecnologías con las que trabajo
+            </p>
+          </ScrollReveal>
+          <TechMarquee />
         </div>
       </div>
     </ParallaxBackground>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ScrollReveal from './ScrollReveal';
+import SectionHeading from './motion/SectionHeading';
 import { ParallaxBackgroundGreen } from './ParallaxBackground';
 
 export default function Certifications() {
@@ -52,17 +53,16 @@ export default function Certifications() {
     <ParallaxBackgroundGreen>
       <section id="certifications" className="w-full px-[12%] py-20 scroll-mt-20 text-[#1f2937] dark:text-white font-montserrat relative">
 
-        <ScrollReveal animation="slideDown" delay={0.1}>
-          <h4 className="text-center mb-2 text-lg font-semibold text-[#10b981] dark:text-[#34d399]">Certificaciones</h4>
-        </ScrollReveal>
-        <ScrollReveal animation="slideDown" delay={0.2}>
-          <h2 className="text-center text-5xl mb-4 font-bold">Reconocimientos y Cursos</h2>
-        </ScrollReveal>
-        <ScrollReveal animation="slideUp" delay={0.3}>
-          <p className="text-center max-w-2xl mx-auto mt-5 mb-12 text-[#1f2937]/80 dark:text-gray-300 text-lg">
+        <SectionHeading
+          eyebrow="Certificaciones"
+          title="Reconocimientos y Cursos"
+          eyebrowClassName="text-[#10b981] dark:text-[#34d399]"
+          className="mb-12 max-w-3xl"
+        >
+          <p className="text-center max-w-2xl mx-auto text-[#1f2937]/80 dark:text-gray-300 text-lg">
             Enlaces directos y verificables a todas mis <span className="font-bold text-[#10b981] dark:text-[#34d399]">{certifications.length}</span> certificaciones profesionales. Haz clic para ver más detalles.
           </p>
-        </ScrollReveal>
+        </SectionHeading>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {certifications.map((cert, idx) => (

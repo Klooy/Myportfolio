@@ -71,10 +71,13 @@ Servicios profesionales ofrecidos:
 - Soporte TI y Ciberseguridad
 
 ### 4. **Work (Proyectos)**
-Carrusel de proyectos destacados:
-- **Cúspide Store** - E-commerce React + Supabase
-- **CaféGest** - Sistema de Gestión Cafetera
-- **Portfolio Desktop** - Portafolio Interactivo React
+Proyectos destacados en filas grandes que alternan imagen y texto. Cada imagen va en un marco con parallax y cada fila tiene número, categoría, tecnologías, botones (demo, código o "código privado") y un modal de detalles:
+- **URBMAN** - E-commerce con IA (React + TypeScript, API en Hono + PostgreSQL, agente con Gemini)
+- **Merkapital** - Punto de venta SaaS multi-negocio (React 19 + Supabase con RLS, PWA)
+- **NEO** - Asistente de IA de escritorio para Windows (Python, Gemini Live, Claude CLI)
+- **Pasarela Store** - E-commerce de moda en producción
+
+Debajo, en tarjetas compactas: **Cúspide Store**, **CaféGest** y **Portfolio Desktop**. Las capturas están en `public/assets/projects/` (WebP).
 
 ### 5. **Certifications (Certificaciones)** 🆕
 Sección innovadora con tarjetas interactivas de certificaciones:
@@ -106,6 +109,16 @@ Enlaces a redes sociales y contacto.
 - `public/assets/hero-portrait.webp`: foto con **fondo transparente** (cualquier herramienta de quitar fondos sirve), exportada a WebP con alfa, ~760 px de ancho. El busto debe tocar el borde inferior.
 - `public/assets/hero-cat.webp`: la figura del easter egg, también con fondo transparente.
 - `public/assets/hero-atlas.webp`: collage de 1024×1024 con 4 recortes de capturas de proyectos en cuadrícula 2×2. Conviene usar zonas con color y detalle de interfaz.
+
+## 🎞️ Movimiento al hacer scroll
+
+Piezas reutilizables en `src/components/motion/`:
+- `SectionHeading`: títulos que suben línea a línea desde detrás de una máscara.
+- `ScrollWords`: párrafo que se ilumina palabra a palabra al hacer scroll (Sobre mí).
+- `Parallax`: desplaza su contenido más lento que la página.
+- `Magnetic`: botones que se acercan un poco al cursor (solo con ratón).
+
+Además: cinta infinita de tecnologías (`TechMarquee`), menú que resalta la sección visible, contadores con aceleración suave y panel de contacto directo. Todo respeta `prefers-reduced-motion`.
 
 ## 🎨 Tema Claro/Oscuro
 
